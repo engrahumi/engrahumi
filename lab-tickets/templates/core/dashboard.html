@@ -1,0 +1,77 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}الرئيسية — أعطال المختبرات{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 fw-bold m-0">أهلاً {{ user.first_name|default:user.username }} 👋</h1>
+  <a class="btn btn-primary" href="{% url 'ticket_create' %}">+ رفع تكت جديد</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><a class="stat-link" href="{% url 'ticket_list' %}"><div class="card stat"><div class="n">{{ open_total }}</div><div class="l">تكتات مفتوحة</div></div></a></div>
+  <div class="col-6 col-lg-3"><a class="stat-link" href="{% url 'ticket_list' %}?state=closed"><div class="card stat"><div class="n">{{ closed_month }}</div><div class="l">أُغلقت آخر 30 يوم</div></div></a></div>
+  <div class="col-12 col-lg-6"><div class="card stat"><div class="n">{% if avg_hours is not None %}{{ avg_hours }} <small class="fs-6 fw-normal">ساعة</small>{% else %}—{% endif %}</div><div class="l">معدل وقت الحل (آخر 30 يوم)</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for value, label, n in priority_cards %}
+  <div class="col-6 col-lg-3"><a class="stat-link" href="{% url 'ticket_list' %}?priority={{ value }}">
+    <div class="card stat {{ value|priority_class }}"><div class="n">{{ n }}</div><div class="l" style="color:inherit">مفتوحة — {{ label }}</div></div></a></div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header">⚠️ التكتات العاجلة المفتوحة</div>
+      <div class="list-group list-group-flush">
+        {% for t in urgent %}
+        <a class="list-group-item list-group-item-action ticket-row {{ t.priority|priority_class }}" href="{% url 'ticket_detail' t.pk %}">
+          <div class="d-flex justify-content-between gap-2">
+            <span><b>#{{ t.pk }}</b> {{ t.title }}</span>
+            <span class="badge-p {{ t.priority|priority_class }}">{{ t.get_priority_display }}</span>
+          </div>
+          <small class="text-muted-2">{{ t.lab }}{% if t.device %} — {{ t.device.code }}{% endif %} · {{ t.get_status_display }} · منذ {{ t.created_at|timesince }}</small>
+        </a>
+        {% empty %}<div class="list-group-item text-muted-2">ماكو تكتات عاجلة 🎉</div>{% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">آخر تكتات رفعتها</div>
+      <div class="list-group list-group-flush">
+        {% for t in mine %}
+        <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'ticket_detail' t.pk %}">
+          <span>#{{ t.pk }} {{ t.title }} <small class="text-muted-2">— {{ t.lab }}</small></span>
+          <span class="badge-s {{ t.status|status_class }}">{{ t.get_status_display }}</span>
+        </a>
+        {% empty %}<div class="list-group-item text-muted-2">ما رفعت أي تكت بعد.</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header">المختبرات</div>
+      <div class="table-responsive"><table class="table m-0">
+        <thead><tr><th>المختبر</th><th>الأجهزة</th><th>مفتوحة</th><th></th></tr></thead>
+        <tbody>
+        {% for lab in labs %}
+          <tr>
+            <td><a href="{% url 'ticket_list' %}?lab={{ lab.pk }}">{{ lab.name }}</a><br><small class="text-muted-2">{{ lab.location }}</small></td>
+            <td>{{ lab.device_count }}</td>
+            <td>{% if lab.open_count %}<b class="text-danger">{{ lab.open_count }}</b>{% else %}0{% endif %}</td>
+            <td>{% if user.is_manager or lab.is_supervisor %}<a class="small" href="{% url 'lab_qr' lab.pk %}" title="طباعة رموز QR للأجهزة">QR</a>{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="4" class="text-muted-2">حسابك غير مرتبط بأي مختبر.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+    {% if top_devices %}
+    <div class="card">
+      <div class="card-header">أكثر الأجهزة أعطالاً (آخر 3 أشهر)</div>
+      <ul class="list-group list-group-flush">
+        {% for d in top_devices %}<li class="list-group-item d-flex justify-content-between"><span>{{ d.code }} <small class="text-muted-2">— {{ d.lab }}</small></span><b>{{ d.n }} مرات</b></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

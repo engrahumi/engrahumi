@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}رموز QR — {{ lab.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <div>
+    <h1 class="h4 fw-bold m-0">رموز QR لأجهزة {{ lab.name }}</h1>
+    <p class="text-muted-2 m-0">اطبعها والصق كل رمز على جهازه. من يمسحه الأستاذ بالموبايل تنفتح صفحة رفع تكت للجهاز مباشرة.</p>
+  </div>
+  <button class="btn btn-primary" onclick="window.print()">🖨 طباعة</button>
+</div>
+<div class="qr-grid">
+  {% for device, svg in items %}
+  <div class="qr-card">
+    {{ svg|safe }}
+    <div class="code" dir="ltr">{{ device.code }}</div>
+    <div class="small">{{ lab.name }}</div>
+    <div class="small text-muted-2">امسح للإبلاغ عن عطل</div>
+  </div>
+  {% empty %}<p class="text-muted-2">ماكو أجهزة مضافة لهذا المختبر. أضفها من لوحة الإدارة.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}رفع تكت{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card">
+  <div class="card-header fs-5">رفع تكت عطل جديد</div>
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="row g-3">
+        {% for field in form %}
+        <div class="{% if field.name == 'lab' or field.name == 'device' %}col-md-6{% else %}col-12{% endif %}">
+          <label class="form-label fw-bold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary btn-lg px-4">رفع التكت</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">إلغاء</a>
+      </div>
+    </form>
+  </div>
+</div>
+</div></div>
+{{ device_labs|json_script:"device-labs" }}
+{% endblock %}
+{% block scripts %}
+<script>
+// Show only the devices that belong to the selected lab.
+(function () {
+  const map = JSON.parse(document.getElementById("device-labs").textContent);
+  const lab = document.getElementById("id_lab");
+  const dev = document.getElementById("id_device");
+  function sync() {
+    for (const opt of dev.options) {
+      if (!opt.value) continue;
+      const ok = String(map[opt.value]) === lab.value;
+      opt.hidden = !ok; opt.disabled = !ok;
+      if (!ok && opt.selected) dev.value = "";
+    }
+    dev.disabled = !lab.value;
+  }
+  lab.addEventListener("change", sync);
+  sync();
+})();
+</script>
+{% endblock %}

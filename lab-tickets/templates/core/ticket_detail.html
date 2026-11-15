@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% load core_tags %}
+{% block title %}تكت #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<div class="mb-3"><a href="{% url 'ticket_list' %}" class="small">→ رجوع للتكتات</a></div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3 ticket-row {{ ticket.priority|priority_class }}">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+          <h1 class="h4 fw-bold m-0">#{{ ticket.pk }} — {{ ticket.title }}</h1>
+          <div class="d-flex gap-2">
+            <span class="badge-p {{ ticket.priority|priority_class }}">{{ ticket.get_priority_display }}</span>
+            <span class="badge-s {{ ticket.status|status_class }}">{{ ticket.get_status_display }}</span>
+          </div>
+        </div>
+        <div class="text-muted-2 small mb-3">
+          {{ ticket.lab }}{% if ticket.device %} — جهاز <b>{{ ticket.device.code }}</b> ({{ ticket.device.get_kind_display }}){% endif %}
+          · رفعه {{ ticket.created_by }} · {{ ticket.created_at|date:"Y/m/d H:i" }}
+        </div>
+        <div class="desc">{{ ticket.description }}</div>
+        {% if ticket.image %}<div class="mt-3"><a href="{% url 'ticket_image' ticket.pk %}" target="_blank"><img class="ticket-img" src="{% url 'ticket_image' ticket.pk %}" alt="صورة العطل"></a></div>{% endif %}
+        {% if ticket.resolution %}<div class="alert alert-success mt-3 mb-0"><b>الإصلاح:</b> {{ ticket.resolution }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">السجل والتعليقات</div>
+      <div class="card-body">
+        <ul class="timeline">
+        {% for a in activities %}
+          <li>
+            <span class="who">{{ a.user|default:"—" }}</span> <span class="when">· {{ a.created_at|date:"Y/m/d H:i" }}</span>
+            {% if a.kind == "comment" %}<div class="comment">{{ a.text }}</div>{% else %}<div class="sys">{{ a.text }}</div>{% endif %}
+          </li>
+        {% endfor %}
+        </ul>
+        <form method="post" action="{% url 'ticket_comment' ticket.pk %}" class="mt-3">{% csrf_token %}
+          {{ comment_form.body }}
+          <button class="btn btn-outline-primary mt-2">إضافة تعليق</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    {% if can_manage %}
+    <div class="card mb-3">
+      <div class="card-header">معالجة التكت</div>
+      <div class="card-body">
+        <form method="post" action="{% url 'ticket_manage' ticket.pk %}">{% csrf_token %}
+          {% for field in manage_form %}
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+          <button class="btn btn-primary w-100">حفظ</button>
+        </form>
+        {% if ticket.is_open %}
+        <hr>
+        <p class="small text-muted-2 mb-2">لإغلاق التكت: اختر الحالة «مغلق» واكتب شنو تم تصليحه، ثم حفظ.</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="card-body small">
+        <div class="mb-1"><b>المسؤول عن الإصلاح:</b> {{ ticket.assigned_to|default:"غير مسند" }}</div>
+        <div class="mb-1"><b>آخر تحديث:</b> {{ ticket.updated_at|date:"Y/m/d H:i" }}</div>
+        {% if ticket.closed_at %}<div><b>أُغلق:</b> {{ ticket.closed_at|date:"Y/m/d H:i" }} (بعد {{ ticket.created_at|timesince:ticket.closed_at }})</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

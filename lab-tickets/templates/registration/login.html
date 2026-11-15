@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}تسجيل الدخول{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="text-center mb-4">
+    <div style="font-size:3rem">🛠</div>
+    <h1 class="h3 fw-bold">نظام أعطال المختبرات</h1>
+    <p class="text-muted-2">سجّل دخولك برفع ومتابعة الأعطال</p>
+  </div>
+  <div class="card"><div class="card-body p-4">
+    {% if form.errors %}<div class="alert alert-danger">اسم المستخدم أو كلمة السر غلط.</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <div class="mb-3"><label class="form-label">اسم المستخدم</label>
+        <input name="username" class="form-control form-control-lg" autofocus required autocomplete="username" dir="ltr"></div>
+      <div class="mb-3"><label class="form-label">كلمة السر</label>
+        <input name="password" type="password" class="form-control form-control-lg" required autocomplete="current-password" dir="ltr"></div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary btn-lg w-100">دخول</button>
+    </form>
+  </div></div>
+  <p class="text-center text-muted-2 small mt-3">ما عندك حساب؟ راجع مدير النظام.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+:root {
+  --bg: #f3f5f9; --card: #fff; --ink: #1b2433; --muted: #66718a; --line: #e2e6ef;
+  --pri: #1f5fbf; --pri-soft: #e8f0fc;
+}
+body { background: var(--bg); color: var(--ink); font-family: "Tajawal", system-ui, sans-serif; font-size: 1.02rem; }
+.navbar { background: #17325c; }
+.navbar-brand { font-weight: 800; }
+.card { border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px rgba(20,30,60,.04); }
+.card-header { background: #fff; border-bottom: 1px solid var(--line); font-weight: 700; border-radius: 14px 14px 0 0 !important; }
+.stat { padding: 1rem 1.2rem; }
+.stat .n { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.stat .l { color: var(--muted); font-size: .92rem; }
+.stat-link { text-decoration: none; color: inherit; display: block; }
+.stat-link:hover .card { border-color: var(--pri); }
+.text-muted-2 { color: var(--muted); }
+
+.badge-p, .badge-s { display: inline-block; padding: .28em .7em; border-radius: 999px; font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.p-critical { background: #fde8e8; color: #b42318; }
+.p-high     { background: #fff1e0; color: #b54708; }
+.p-medium   { background: #fff8d6; color: #8a6100; }
+.p-low      { background: #e6f5ec; color: #1e7a45; }
+.stat.p-critical, .stat.p-high, .stat.p-medium, .stat.p-low { border-radius: 14px; }
+.s-new      { background: #e8f0fc; color: #1f5fbf; }
+.s-progress { background: #efe8fc; color: #6a3fc0; }
+.s-waiting  { background: #fff1e0; color: #b54708; }
+.s-resolved { background: #e6f5ec; color: #1e7a45; }
+.s-closed   { background: #eceef2; color: #4b5565; }
+
+.ticket-row { border-inline-start: 4px solid transparent; }
+.ticket-row.p-critical, .ticket-row.p-high, .ticket-row.p-medium, .ticket-row.p-low { color: var(--ink); }
+.ticket-row.p-critical { border-inline-start-color: #d92d20; background: #fff; }
+.ticket-row.p-high { border-inline-start-color: #f79009; background: #fff; }
+.ticket-row.p-medium { border-inline-start-color: #eaaa08; background: #fff; }
+.ticket-row.p-low { border-inline-start-color: #32a467; background: #fff; }
+.table td, .table th { vertical-align: middle; }
+.table a { text-decoration: none; }
+
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: .7rem 0; border-bottom: 1px dashed var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline .who { font-weight: 700; }
+.timeline .when { color: var(--muted); font-size: .85rem; }
+.timeline .sys { color: var(--muted); }
+.timeline .comment { background: var(--pri-soft); border-radius: 10px; padding: .55rem .8rem; margin-top: .3rem; white-space: pre-wrap; }
+
+.ticket-img { max-width: 100%; max-height: 420px; border-radius: 10px; border: 1px solid var(--line); }
+.desc { white-space: pre-wrap; }
+.login-wrap { max-width: 420px; margin: 8vh auto; }
+
+.qr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.qr-card { border: 1px dashed #9aa4b8; border-radius: 10px; padding: 10px; text-align: center; background: #fff; break-inside: avoid; }
+.qr-card svg { width: 140px; height: 140px; }
+.qr-card .code { font-weight: 800; font-size: 1.1rem; }
+@media print {
+  .no-print, .navbar, footer { display: none !important; }
+  body { background: #fff; }
+  .qr-grid { grid-template-columns: repeat(4, 1fr); }
+}
