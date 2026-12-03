@@ -17,7 +17,17 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare ABDTask signing key
+        env:
+          KS_B64: ${{ secrets.ABDTASK_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/abdtask.jks"
+            echo "ABDTASK_KEYSTORE=$RUNNER_TEMP/abdtask.jks" >> "$GITHUB_ENV"
+          fi
       - name: Build APK
+        env:
+          ABDTASK_KEYSTORE_PASSWORD: ${{ secrets.ABDTASK_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
