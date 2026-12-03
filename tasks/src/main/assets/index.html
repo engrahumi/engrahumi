@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<title>مهامي</title>
+<style>
+  :root {
+    --bg: #f4f6fb; --card: #ffffff; --text: #1c2333; --muted: #6b7489;
+    --line: #e3e7f0; --primary: #2f6fed; --primary-soft: #e8efff;
+    --done: #1f9d55; --done-soft: #e5f6ec; --late: #d93838; --late-soft: #fdecec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11151d; --card: #1b212c; --text: #e9edf5; --muted: #98a2b8;
+      --line: #2a3242; --primary: #5b8dff; --primary-soft: #22304d;
+      --done: #3ecf7f; --done-soft: #183526; --late: #ff6b6b; --late-soft: #3a1d1f;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom)); }
+
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 18px 16px 10px; }
+  h1 { margin: 0; font-size: 26px; }
+  .summary { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .progress { height: 6px; background: var(--line); border-radius: 99px; margin-top: 10px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--done); width: 0; transition: width .3s; }
+
+  .search { width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 15px; }
+  .tabs { display: flex; gap: 8px; margin-top: 10px; }
+  .tab { flex: 1; padding: 9px 4px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--muted); font-size: 14px; font-family: inherit; }
+  .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+
+  main { padding: 6px 16px; }
+  .task { display: flex; gap: 12px; align-items: flex-start; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .task.late { border-color: var(--late); }
+  .check { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--muted);
+    background: none; display: grid; place-items: center; padding: 0; margin-top: 1px; }
+  .task.done .check { background: var(--done); border-color: var(--done); }
+  .check svg { width: 16px; height: 16px; stroke: #fff; opacity: 0; }
+  .task.done .check svg { opacity: 1; }
+  .body { flex: 1; min-width: 0; }
+  .title { font-size: 16px; font-weight: 600; word-wrap: break-word; }
+  .task.done .title { text-decoration: line-through; color: var(--muted); }
+  .details { font-size: 14px; color: var(--muted); margin-top: 4px; white-space: pre-wrap; word-wrap: break-word; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); }
+  .chip.done { background: var(--done-soft); color: var(--done); }
+  .chip.todo { background: var(--line); color: var(--muted); }
+  .chip.late { background: var(--late-soft); color: var(--late); }
+  .actions { display: flex; flex-direction: column; gap: 6px; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: none; background: var(--bg);
+    color: var(--muted); display: grid; place-items: center; padding: 0; }
+  .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .icon-btn.del { color: var(--late); }
+
+  .empty { text-align: center; color: var(--muted); padding: 60px 20px; font-size: 15px; }
+  .empty b { display: block; font-size: 40px; margin-bottom: 8px; }
+
+  .fab { position: fixed; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); width: 60px; height: 60px;
+    border-radius: 50%; border: none; background: var(--primary); color: #fff; font-size: 32px; line-height: 1;
+    box-shadow: 0 6px 18px rgba(47,111,237,.4); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 10;
+    align-items: flex-end; justify-content: center; }
+  .overlay.open { display: flex; }
+  .sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto; }
+  .sheet h2 { margin: 0 0 14px; font-size: 20px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin: 12px 0 6px; }
+  input, textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font-size: 16px; font-family: inherit; }
+  textarea { min-height: 90px; resize: vertical; }
+  .toggle { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--done); }
+  .row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn { flex: 1; padding: 13px; border-radius: 12px; border: none; font-size: 16px; font-family: inherit; font-weight: 600; }
+  .btn.primary { background: var(--primary); color: #fff; }
+  .btn.ghost { background: var(--bg); color: var(--text); }
+  .error { color: var(--late); font-size: 13px; margin-top: 6px; display: none; }
+
+  .toast { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    display: none; z-index: 20; white-space: nowrap; }
+  .toast button { background: none; border: none; color: var(--primary); font-weight: 700; margin-right: 10px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>مهامي</h1>
+  <div class="summary" id="summary"></div>
+  <div class="progress"><div id="bar"></div></div>
+  <input class="search" id="search" type="search" placeholder="ابحث عن مهمة…">
+  <div class="tabs">
+    <button class="tab active" data-f="all">الكل</button>
+    <button class="tab" data-f="todo">غير منجزة</button>
+    <button class="tab" data-f="done">منجزة</button>
+  </div>
+</header>
+
+<main id="list"></main>
+
+<button class="fab" id="addBtn" aria-label="إضافة مهمة">+</button>
+
+<div class="overlay" id="overlay">
+  <form class="sheet" id="form" autocomplete="off">
+    <h2 id="formTitle">مهمة جديدة</h2>
+    <label for="fTitle">اسم المهمة *</label>
+    <input id="fTitle" maxlength="120" placeholder="مثلاً: مراجعة التقرير">
+    <div class="error" id="err">اكتب اسم المهمة</div>
+    <label for="fDetails">التفاصيل</label>
+    <textarea id="fDetails" placeholder="اكتب تفاصيل المهمة (اختياري)"></textarea>
+    <label for="fTime">الوقت</label>
+    <input id="fTime" type="datetime-local">
+    <label class="toggle"><input type="checkbox" id="fDone"> تم الإنجاز</label>
+    <div class="row">
+      <button type="submit" class="btn primary">حفظ</button>
+      <button type="button" class="btn ghost" id="cancelBtn">إلغاء</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="undoBtn">تراجع</button></div>
+
+<script>
+const KEY = 'mahami.tasks.v1';
+let tasks = load();
+let filter = 'all';
+let query = '';
+let editingId = null;
+let lastDeleted = null;
+let toastTimer = null;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(tasks)); } catch (e) {}
+}
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function fmtTime(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  if (isNaN(d)) return '';
+  const date = d.toLocaleDateString('ar-IQ', { weekday: 'short', day: 'numeric', month: 'short' });
+  const time = d.toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' });
+  return date + ' • ' + time;
+}
+const isLate = t => !t.done && t.time && new Date(t.time) < new Date();
+
+function sorted(list) {
+  // Unfinished first, then by time (no time last), then newest created.
+  return list.slice().sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (a.time && b.time) return a.time.localeCompare(b.time);
+    if (a.time) return -1;
+    if (b.time) return 1;
+    return b.created - a.created;
+  });
+}
+
+const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const ICON_EDIT = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const ICON_DEL = '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+
+function render() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const late = tasks.filter(isLate).length;
+  $('summary').textContent = total
+    ? `${total} مهمة • ${done} منجزة • ${total - done} غير منجزة` + (late ? ` • ${late} متأخرة` : '')
+    : 'ما عندك مهام بعد';
+  $('bar').style.width = total ? (done / total * 100) + '%' : '0';
+
+  const q = query.trim().toLowerCase();
+  const shown = sorted(tasks).filter(t =>
+    (filter === 'all' || (filter === 'done') === t.done) &&
+    (!q || (t.title + ' ' + t.details).toLowerCase().includes(q))
+  );
+
+  if (!shown.length) {
+    const msg = q ? 'ما لكيت مهمة بهذا الاسم'
+      : filter === 'done' ? 'ما كو مهام منجزة بعد'
+      : filter === 'todo' && total ? 'كل المهام منجزة 👏'
+      : 'اضغط + حتى تضيف أول مهمة';
+    $('list').innerHTML = `<div class="empty"><b>${q ? '🔍' : '📝'}</b>${msg}</div>`;
+    return;
+  }
+
+  $('list').innerHTML = shown.map(t => {
+    const late = isLate(t);
+    const status = t.done ? '<span class="chip done">✓ منجزة</span>'
+      : late ? '<span class="chip late">متأخرة</span>'
+      : '<span class="chip todo">غير منجزة</span>';
+    const time = t.time ? `<span class="chip${late ? ' late' : ''}">🕒 ${esc(fmtTime(t.time))}</span>` : '';
+    return `<div class="task${t.done ? ' done' : ''}${late ? ' late' : ''}">
+      <button class="check" data-act="toggle" data-id="${t.id}" aria-label="تبديل الإنجاز">${ICON_CHECK}</button>
+      <div class="body">
+        <div class="title">${esc(t.title)}</div>
+        ${t.details ? `<div class="details">${esc(t.details)}</div>` : ''}
+        <div class="meta">${status}${time}</div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" data-act="edit" data-id="${t.id}" aria-label="تعديل">${ICON_EDIT}</button>
+        <button class="icon-btn del" data-act="del" data-id="${t.id}" aria-label="حذف">${ICON_DEL}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function nowLocal() {
+  const d = new Date(Date.now() + 60 * 60 * 1000);
+  d.setMinutes(0, 0, 0);
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+function openForm(task) {
+  editingId = task ? task.id : null;
+  $('formTitle').textContent = task ? 'تعديل المهمة' : 'مهمة جديدة';
+  $('fTitle').value = task ? task.title : '';
+  $('fDetails').value = task ? task.details : '';
+  $('fTime').value = task ? (task.time || '') : nowLocal();
+  $('fDone').checked = task ? task.done : false;
+  $('err').style.display = 'none';
+  $('overlay').classList.add('open');
+  if (!task) setTimeout(() => $('fTitle').focus(), 50);
+}
+function closeForm() {
+  $('overlay').classList.remove('open');
+  document.activeElement && document.activeElement.blur();
+}
+// Called by the Android back button: returns true when it handled the press.
+window.handleBack = function () {
+  if ($('overlay').classList.contains('open')) { closeForm(); return true; }
+  return false;
+};
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('fTitle').value.trim();
+  if (!title) { $('err').style.display = 'block'; $('fTitle').focus(); return; }
+  const data = {
+    title,
+    details: $('fDetails').value.trim(),
+    time: $('fTime').value,
+    done: $('fDone').checked,
+  };
+  if (editingId) {
+    const t = tasks.find(x => x.id === editingId);
+    if (t) {
+      if (data.done && !t.done) data.doneAt = Date.now();
+      Object.assign(t, data);
+    }
+  } else {
+    tasks.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      created: Date.now(), ...data, doneAt: data.done ? Date.now() : null });
+  }
+  save(); closeForm(); render();
+});
+
+$('list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const t = tasks.find(x => x.id === btn.dataset.id);
+  if (!t) return;
+  if (btn.dataset.act === 'toggle') {
+    t.done = !t.done;
+    t.doneAt = t.done ? Date.now() : null;
+    save(); render();
+  } else if (btn.dataset.act === 'edit') {
+    openForm(t);
+  } else if (btn.dataset.act === 'del') {
+    lastDeleted = { task: t, index: tasks.indexOf(t) };
+    tasks = tasks.filter(x => x !== t);
+    save(); render();
+    showToast('انحذفت المهمة');
+  }
+});
+
+function showToast(msg) {
+  $('toastMsg').textContent = msg;
+  $('toast').style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').style.display = 'none'; lastDeleted = null; }, 4000);
+}
+$('undoBtn').addEventListener('click', () => {
+  if (lastDeleted) {
+    tasks.splice(lastDeleted.index, 0, lastDeleted.task);
+    lastDeleted = null; save(); render();
+  }
+  $('toast').style.display = 'none';
+});
+
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  filter = b.dataset.f; render();
+}));
+$('search').addEventListener('input', e => { query = e.target.value; render(); });
+$('addBtn').addEventListener('click', () => openForm(null));
+$('cancelBtn').addEventListener('click', closeForm);
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeForm(); });
+
+// Refresh every minute so "late" status updates while the app is open.
+setInterval(render, 60000);
+render();
+</script>
+</body>
+</html>

@@ -22,13 +22,20 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk LittleHero.apk
+          cp tasks/build/outputs/apk/release/tasks-release.apk Mahami.apk
       - uses: actions/upload-artifact@v4
         with:
           name: LittleHero-apk
           path: LittleHero.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mahami-apk
+          path: Mahami.apk
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: البطل الصغير (build ${{ github.run_number }})
-          files: LittleHero.apk
+          files: |
+            LittleHero.apk
+            Mahami.apk
