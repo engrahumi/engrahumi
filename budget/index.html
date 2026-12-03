@@ -113,7 +113,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outl
       </div>
       <form id="f">
         <label>المبلغ<input id="amount" type="number" inputmode="decimal" min="0" step="any" required></label>
-        <label>التاريخ<input id="date" type="date" required></label>
+        <label>التاريخ (تكدر تغيره)<input id="date" type="date" required></label>
         <label id="catL">الصنف<select id="cat"></select></label>
         <label id="dirL" hidden>نوع الدَين<select id="dir"><option value="owe">يطلبني (آني مديون إله)</option><option value="owed">أطلبه (هو مديون إلي)</option></select></label>
         <label id="personL" hidden>اسم الشخص<input id="person" type="text" maxlength="60" list="people" autocomplete="off"><datalist id="people"></datalist></label>
@@ -235,9 +235,9 @@ function render(){
       ...g.list.flatMap(d=>(d.payments||[]).map((p,i)=>({date:p.date,t:owe?'سددت إله':'استلمت منه',v:p.amount,b:`data-unpay="${esc(d.id)}" data-i="${i}"`,c:'',sg:'−'})))]
       .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     return `<div class="debt${done?' done':''}"><div class="dhead"><span class="t"><b style="font-size:18px">${esc(g.person)}</b> <span class="tag">${owe?'يطلبني':'أطلبه'}</span>${done?' <span class="tag">خالص ✓</span>':''}</span><span class="amt ${owe?'out':'in'}" style="font-size:20px">${fmt(g.rest)}</span></div>
-    <div style="font-size:13px;color:var(--mut)">المجموع ${fmt(g.total)} · ${owe?'سددت':'استلمت'} ${fmt(g.paid)}</div>
+    <div style="font-size:13px;color:var(--mut)">المجموع ${fmt(g.total)} · ${owe?'سددت':'استلمت'} ${fmt(g.paid)}${hist.length?' · آخر حركة '+esc(hist[0].date):''}</div>
     <div class="prog"><span style="width:${g.total?Math.min(100,g.paid/g.total*100):0}%"></span></div>
-    <div class="pay">${done?'':`<input type="number" inputmode="decimal" min="0" placeholder="${owe?'شكد سددت؟':'شكد استلمت؟'}" id="p-${gi}"><button data-gpay="${gi}">${owe?'تسديد':'استلام'}</button><button data-gfull="${gi}">الكل</button>`}<button data-more="${gi}">+ دين جديد</button></div>
+    <div class="pay">${done?'':`<input type="number" inputmode="decimal" min="0" placeholder="${owe?'شكد سددت؟':'شكد استلمت؟'}" id="p-${gi}"><input type="date" id="pd-${gi}" value="${month===today().slice(0,7)?today():month+'-01'}" aria-label="تاريخ الدفعة" style="flex:1 1 9em"><button data-gpay="${gi}">${owe?'تسديد':'استلام'}</button><button data-gfull="${gi}">الكل</button>`}<button data-more="${gi}">+ دين جديد</button></div>
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">السجل (${hist.length})</summary><ul class="list">${hist.map(h=>`<li><div><div class="t" style="font-size:14px">${esc(h.t)}</div><div class="s">${esc(h.date)}</div></div><span class="amt ${h.c}">${h.sg}${fmt(h.v)}</span><button class="x" ${h.b} aria-label="حذف">×</button></li>`).join('')}</ul></details></div>`}).join(''):'<p class="empty">ماكو أحد مسجل بعد. اختار «دَين» من الفورم، اكتب اسم الشخص والمبلغ.</p>';
 }
 
@@ -278,7 +278,7 @@ document.addEventListener('click',e=>{
     const gi=+(t.dataset.gpay||t.dataset.gfull),g=groups[gi];if(!g)return;
     let v=t.dataset.gfull?g.rest:parseFloat($('p-'+gi).value);
     if(!(v>0))return;v=Math.min(v,g.rest);
-    const dt=month===today().slice(0,7)?today():month+'-01';
+    const dt=$('pd-'+gi).value||today();
     (async()=>{for(const o of g.list){const r=o.amount-paidOf(o);if(r<=0||v<=0)continue;const take=Math.min(r,v);v-=take;const d=structuredClone(items[o.id]);d.payments=[...(d.payments||[]),{amount:take,date:dt}];await store.put(o.id,d)}})();
     toast((g.dir==='owe'?'نزلت من حساب ':'انخصمت من حساب ')+g.person);
   }
