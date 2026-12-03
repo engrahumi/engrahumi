@@ -115,8 +115,8 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outl
         <label>المبلغ<input id="amount" type="number" inputmode="decimal" min="0" step="any" required></label>
         <label>التاريخ<input id="date" type="date" required></label>
         <label id="catL">الصنف<select id="cat"></select></label>
-        <label id="dirL" hidden>نوع الدَين<select id="dir"><option value="owe">عليّ (آني مديون)</option><option value="owed">لي (عند غيري)</option></select></label>
-        <label id="personL" hidden>اسم الشخص<input id="person" type="text" maxlength="60"></label>
+        <label id="dirL" hidden>نوع الدَين<select id="dir"><option value="owe">يطلبني (آني مديون إله)</option><option value="owed">أطلبه (هو مديون إلي)</option></select></label>
+        <label id="personL" hidden>اسم الشخص<input id="person" type="text" maxlength="60" list="people" autocomplete="off"><datalist id="people"></datalist></label>
         <label class="full">ملاحظة<input id="note" type="text" maxlength="120" placeholder="اختياري"></label>
         <button class="go full" type="submit" id="addBtn">إضافة</button>
       </form>
@@ -127,10 +127,10 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outl
     </div>
   </div>
   <div class="pane">
-    <h2>الديون</h2>
-    <div class="tot"><span>عليّ: <b id="tOwe" style="color:var(--out)">0</b></span><span>لي: <b id="tOwed" style="color:var(--in)">0</b></span><span>الصافي: <b id="tNet">0</b></span></div>
+    <h2>حساب الأشخاص</h2>
+    <div class="tot"><span>يطلبوني: <b id="tOwe" style="color:var(--out)">0</b></span><span>أطلبهم: <b id="tOwed" style="color:var(--in)">0</b></span><span>الصافي: <b id="tNet">0</b></span></div>
     <div id="debts"></div>
-    <p class="note">اكتب مبلغ الدفعة واضغط «تسديد». الدفعة تنخصم من متبقي الشهر إذا كان الدَين عليك، وتنضاف إذا كان لك.</p>
+    <p class="note">كل شخص إله حساب واحد. كل ما تسدد إله اكتب المبلغ واضغط «تسديد» حتى ينزل من حسابه، والدفعة تنخصم من متبقي الشهر.</p>
   </div>
 </div></section>
 <div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">تراجع</button></div>
@@ -148,7 +148,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 let month=today().slice(0,7), kind='expense';
 let items={}, settings={salary:0,cur:'د.ع'};
-let store=null, lastDeleted=null;
+let store=null, lastDeleted=null, groups=[];
 const fmt=n=>Math.round(n).toLocaleString('en-US')+' '+settings.cur;
 
 /* storage: private db rows per viewer, falling back to this browser */
@@ -223,13 +223,22 @@ function render(){
   debts.forEach(d=>{const r=Math.max(0,d.amount-paidOf(d));if(d.dir==='owe')owe+=r;else owed+=r});
   $('tOwe').textContent=fmt(owe);$('tOwed').textContent=fmt(owed);
   const net=owed-owe;$('tNet').textContent=(net>0?'+':'')+fmt(net);$('tNet').style.color=net<0?'var(--out)':'var(--in)';
-  debts.sort((a,b)=>(paidOf(a)>=a.amount)-(paidOf(b)>=b.amount)||(b.date||'').localeCompare(a.date||''));
-  $('debts').innerHTML=debts.length?debts.map(d=>{
-    const p=paidOf(d),r=Math.max(0,d.amount-p),done=r<=0;
-    return `<div class="debt${done?' done':''}"><div class="dhead"><span class="t"><b>${esc(d.person)}</b> <span class="tag">${d.dir==='owe'?'عليّ':'لي'}</span>${done?' <span class="tag">مسدد ✓</span>':''}</span><span class="amt ${d.dir==='owe'?'out':'in'}">${fmt(r)}</span></div>
-    <div class="s" style="font-size:13px;color:var(--mut)">الأصل ${fmt(d.amount)} · مدفوع ${fmt(p)} · ${esc(d.date)}${d.note?' · '+esc(d.note):''}</div>
-    <div class="prog"><span style="width:${Math.min(100,p/d.amount*100)}%"></span></div>
-    <div class="pay">${done?'':`<input type="number" inputmode="decimal" min="0" placeholder="مبلغ الدفعة" id="p-${esc(d.id)}"><button data-pay="${esc(d.id)}">تسديد</button><button data-full="${esc(d.id)}">الكل</button>`}<button class="x" data-del="${esc(d.id)}" aria-label="حذف الدين">×</button></div></div>`}).join(''):'<p class="empty">ماكو ديون مسجلة. اختار «دَين» من الفورم وسجّل الشخص والمبلغ.</p>';
+  /* one account per person: all their debts summed, payments taken off the oldest first */
+  const gm={};
+  debts.forEach(d=>{const n=(d.person||'').trim()||'بدون اسم',k=d.dir+'|'+n;(gm[k]=gm[k]||{dir:d.dir,person:n,list:[]}).list.push(d)});
+  groups=Object.values(gm).map(g=>{g.list.sort((a,b)=>(a.date||'').localeCompare(b.date||''));g.total=g.list.reduce((a,d)=>a+d.amount,0);g.paid=g.list.reduce((a,d)=>a+paidOf(d),0);g.rest=Math.max(0,g.total-g.paid);return g})
+    .sort((a,b)=>(a.rest<=0)-(b.rest<=0)||(a.dir!==b.dir?(a.dir==='owe'?-1:1):0)||b.rest-a.rest);
+  $('people').innerHTML=[...new Set(debts.map(d=>(d.person||'').trim()).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('');
+  $('debts').innerHTML=groups.length?groups.map((g,gi)=>{
+    const done=g.rest<=0,owe=g.dir==='owe';
+    const hist=[...g.list.map(d=>({date:d.date,t:(owe?'استلفت منه':'سلّفته')+(d.note?' · '+d.note:''),v:d.amount,b:`data-del="${esc(d.id)}"`,c:owe?'out':'in',sg:'+'})),
+      ...g.list.flatMap(d=>(d.payments||[]).map((p,i)=>({date:p.date,t:owe?'سددت إله':'استلمت منه',v:p.amount,b:`data-unpay="${esc(d.id)}" data-i="${i}"`,c:'',sg:'−'})))]
+      .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    return `<div class="debt${done?' done':''}"><div class="dhead"><span class="t"><b style="font-size:18px">${esc(g.person)}</b> <span class="tag">${owe?'يطلبني':'أطلبه'}</span>${done?' <span class="tag">خالص ✓</span>':''}</span><span class="amt ${owe?'out':'in'}" style="font-size:20px">${fmt(g.rest)}</span></div>
+    <div style="font-size:13px;color:var(--mut)">المجموع ${fmt(g.total)} · ${owe?'سددت':'استلمت'} ${fmt(g.paid)}</div>
+    <div class="prog"><span style="width:${g.total?Math.min(100,g.paid/g.total*100):0}%"></span></div>
+    <div class="pay">${done?'':`<input type="number" inputmode="decimal" min="0" placeholder="${owe?'شكد سددت؟':'شكد استلمت؟'}" id="p-${gi}"><button data-gpay="${gi}">${owe?'تسديد':'استلام'}</button><button data-gfull="${gi}">الكل</button>`}<button data-more="${gi}">+ دين جديد</button></div>
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--blue)">السجل (${hist.length})</summary><ul class="list">${hist.map(h=>`<li><div><div class="t" style="font-size:14px">${esc(h.t)}</div><div class="s">${esc(h.date)}</div></div><span class="amt ${h.c}">${h.sg}${fmt(h.v)}</span><button class="x" ${h.b} aria-label="حذف">×</button></li>`).join('')}</ul></details></div>`}).join(''):'<p class="empty">ماكو أحد مسجل بعد. اختار «دَين» من الفورم، اكتب اسم الشخص والمبلغ.</p>';
 }
 
 function setKind(k){
@@ -265,13 +274,17 @@ document.addEventListener('click',e=>{
   if(t.dataset.unpay){
     const d=structuredClone(items[t.dataset.unpay]);d.payments.splice(+t.dataset.i,1);store.put(t.dataset.unpay,d);
   }
-  if(t.dataset.pay||t.dataset.full){
-    const id=t.dataset.pay||t.dataset.full,d=structuredClone(items[id]);
-    const r=d.amount-paidOf(d);
-    let v=t.dataset.full?r:parseFloat($('p-'+id).value);
-    if(!(v>0))return;v=Math.min(v,r);
+  if(t.dataset.gpay||t.dataset.gfull){
+    const gi=+(t.dataset.gpay||t.dataset.gfull),g=groups[gi];if(!g)return;
+    let v=t.dataset.gfull?g.rest:parseFloat($('p-'+gi).value);
+    if(!(v>0))return;v=Math.min(v,g.rest);
     const dt=month===today().slice(0,7)?today():month+'-01';
-    d.payments=[...(d.payments||[]),{amount:v,date:dt}];store.put(id,d);
+    (async()=>{for(const o of g.list){const r=o.amount-paidOf(o);if(r<=0||v<=0)continue;const take=Math.min(r,v);v-=take;const d=structuredClone(items[o.id]);d.payments=[...(d.payments||[]),{amount:take,date:dt}];await store.put(o.id,d)}})();
+    toast((g.dir==='owe'?'نزلت من حساب ':'انخصمت من حساب ')+g.person);
+  }
+  if(t.dataset.more){
+    const g=groups[+t.dataset.more];setKind('debt');$('dir').value=g.dir;$('person').value=g.person;
+    $('f').scrollIntoView({behavior:'smooth',block:'center'});$('amount').focus({preventScroll:true});
   }
 });
 
