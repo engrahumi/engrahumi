@@ -18,6 +18,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 .wrap{max-width:900px;margin:0 auto}
 header.band{background:var(--strip);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:18px}
 header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.who{display:flex;align-items:center;gap:12px}
+.who img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7)}
 h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;font-weight:700}
 h2{font-size:19px;margin:0 0 12px}
 .month{display:flex;align-items:center;gap:6px}
@@ -89,7 +91,7 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outl
 
 <div dir="rtl">
 <header class="band"><div class="wrap">
-  <h1 id="title">الراتب</h1>
+  <div class="who"><img id="me" src="me.jpg" alt="" hidden onload="this.hidden=false"><h1 id="title">الراتب</h1></div>
   <div class="month" id="monthBox"><button id="prev" aria-label="الشهر السابق">›</button><b id="mlabel"></b><button id="next" aria-label="الشهر التالي">‹</button></div>
 </div></header>
 
@@ -247,7 +249,7 @@ const local={async put(id,d){items[id]=d;lsSave();render()},async del(id){delete
 
 async function boot(){
   const s=lsLoad();items=s.items||{};if(s.settings)settings=s.settings;
-  store=local;render();$('status').textContent='البيانات محفوظة في هذا المتصفح.';
+  store=local;render();$('status').textContent='البيانات محفوظة على هذا الجهاز.';
   const db=await window.claude?.use?.('db').catch(()=>null);
   const user=db&&await window.claude.use('user').catch(()=>null);
   const uid=user&&await user.id().catch(()=>null);
@@ -400,6 +402,7 @@ $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 
 $('iCat').innerHTML=ICATS.map(c=>`<option>${c}</option>`).join('');
 ['iDate','eDate','dDate','pDate','mDate'].forEach(i=>$(i).value=today());
+window.appBack=()=>{if(openKey){openKey=null;render();scrollTo(0,0);return true}if(view!=='home'){go('home');return true}return false};
 show(location.hash.slice(1));boot();
 }
 </script>
