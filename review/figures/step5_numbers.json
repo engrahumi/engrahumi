@@ -1,0 +1,45 @@
+{
+ "N": 207,
+ "by_year": [
+  {
+   "Year": 2025,
+   "Studies": 68,
+   "Addresses non-IID data": "36 (52.9%)",
+   "Lightweight technique or claim": "30 (44.1%)",
+   "Communication cost quantified": "6 (8.8%)",
+   "Energy reported": "7 (10.3%)",
+   "Latency quantified": "2 (2.9%)",
+   "Model size reported": "4 (5.9%)",
+   "Unseen / zero-day attacks tested": "2 (2.9%)",
+   "Physical device used": "3 (4.4%)",
+   "Cross-dataset test": "1 (1.5%)",
+   "Code available": "1 (1.5%)"
+  },
+  {
+   "Year": 2026,
+   "Studies": 139,
+   "Addresses non-IID data": "89 (64.0%)",
+   "Lightweight technique or claim": "68 (48.9%)",
+   "Communication cost quantified": "35 (25.2%)",
+   "Energy reported": "17 (12.2%)",
+   "Latency quantified": "18 (12.9%)",
+   "Model size reported": "15 (10.8%)",
+   "Unseen / zero-day attacks tested": "13 (9.4%)",
+   "Physical device used": "10 (7.2%)",
+   "Cross-dataset test": "4 (2.9%)",
+   "Code available": "1 (0.7%)"
+  }
+ ],
+ "indicators": {
+  "Addresses non-IID data": 125,
+  "Lightweight technique or claim": 98,
+  "Communication cost quantified": 41,
+  "Energy reported": 24,
+  "Latency quantified": 20,
+  "Model size reported": 19,
+  "Unseen / zero-day attacks tested": 15,
+  "Physical device used": 13,
+  "Cross-dataset test": 5,
+  "Code available": 2
+ }
+}
