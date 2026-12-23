@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مختبر الاتصالات الافتراضي</title>
+<meta name="claude:search" content="Virtual communications engineering lab in Arabic. Students run eight experiments (AM, FM/PM, sampling, PCM, line coding, ASK/FSK/PSK, QAM constellation and BER, eye diagram) by turning controls and reading a simulated oscilloscope and spectrum analyzer. Includes block diagrams with probe points, guided steps, checked questions and a readings log. Also: telecom lab simulator, signal modulation simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--mat:light-dark(#24608f,#0f2a40);--mat2:light-dark(#1b4d75,#0a1f30);--case:light-dark(#e9e9e4,#262b2f);--sheet:light-dark(#fff,#191e22);--ink:light-dark(#15202a,#e9edf0);--soft:light-dark(#50606c,#a5b1ba);--line:light-dark(#c4c8c6,#3f484f);--red:light-dark(#c2351b,#ff7a5c);--btn:#c2351b;--ok:light-dark(#17693f,#6fd39d);--c1:#d09018;--c2:#2f9fd0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mat);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:var(--mat2);color:#fff}
+header .in{padding-block:16px 0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:0 0 12px;font-weight:700}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:none;border:0;background:none;color:#d5e3ee;padding:10px 14px;border-radius:8px 8px 0 0}
+nav button[aria-pressed=true]{background:var(--case);color:var(--ink);font-weight:600}
+button,select,input{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb199;outline-offset:2px}
+.b{border:1px solid var(--line);background:var(--sheet);border-radius:8px;padding:6px 14px}
+.b.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.b.go{background:var(--btn);color:#fff;border-color:var(--btn);font-weight:600}
+main{background:var(--case);padding-block:18px 24px}
+h2{font-size:23px;line-height:1.3;margin:0}h3{font-size:18px;margin:0 0 8px}
+.goal{margin:2px 0 14px;color:var(--soft);max-width:75ch}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:14px 18px}
+.screens{display:flex;flex-direction:column;gap:14px}.s2{flex:1;display:flex;flex-direction:column}.s2 canvas{flex:1 0 250px;height:0;max-height:620px}
+.scr{background:#2b3338;border-radius:12px;padding:10px;color:#e6ecef}
+.scr canvas{display:block;width:100%;background:#0c1519;border-radius:6px;touch-action:pan-y;cursor:crosshair}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:8px}
+.bar strong{font-size:16px;margin-inline-end:auto}
+.bar label{display:flex;align-items:center;gap:6px;font-size:14px}
+.scr select,.scr .b{background:#3a444a;border:1px solid #58656d;color:#fff;border-radius:6px;padding:4px 8px}
+.scr .b.on{background:#e6ecef;color:#15202a}
+.ro{direction:ltr;text-align:left;white-space:pre-wrap;font-size:14px;min-height:24px;margin-top:6px;font-variant-numeric:tabular-nums}
+.pos{width:100%;direction:ltr;min-height:28px;accent-color:#9fb1bb;margin:2px 0 0}
+.chain{background:var(--sheet);border-radius:12px;padding:12px}
+.flow{direction:ltr;display:flex;flex-wrap:wrap;gap:8px 4px;align-items:center}
+.blk{background:var(--mat2);color:#fff;border-radius:4px;padding:6px 10px;font-size:14px}
+.nod{border:2px dashed var(--soft);background:none;border-radius:22px;padding:4px 12px;font-size:14px}
+.nod.n1{background:var(--c1);color:#171000;border:2px solid var(--c1);font-weight:600}
+.nod.n2{background:var(--c2);color:#00131d;border:2px solid var(--c2);font-weight:600}
+.nod.n1.n2{background:linear-gradient(90deg,var(--c1) 50%,var(--c2) 50%)}
+.arr{color:var(--soft)}
+.side{display:grid;gap:14px;align-content:start}
+.pan{background:var(--sheet);border-radius:12px;padding:14px}
+.ctl{padding-block:7px;border-bottom:1px solid var(--line)}.ctl:last-of-type{border:0}
+.ctl label{display:block;font-size:15px;font-weight:500}
+.ctl .r{display:grid;grid-template-columns:minmax(0,1fr) 84px 42px;gap:8px;align-items:center;direction:ltr}
+.ctl input[type=range]{width:100%;accent-color:var(--btn);min-height:36px}
+.ctl input[type=number],.ctl input[type=text],.ctl select,.ans input{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--case);padding:4px 8px;direction:ltr}
+.ctl select{direction:rtl}.ctl .u{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin:6px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:10px;padding-block:6px;border-bottom:1px solid var(--line)}dl div:last-child{border:0}
+dt{font-size:15px}dd{margin:0;direction:ltr;font-weight:600;font-variant-numeric:tabular-nums;text-align:left}
+.sheet{background:var(--sheet);padding-block:28px 40px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 48px}
+ol{list-style:none;margin:0;padding:0}
+ol li{padding-block:12px;border-bottom:1px solid var(--line)}
+ol.st li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.form{direction:ltr;background:var(--mat2);color:#fff;border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:17px;line-height:1.9;overflow-x:auto;white-space:pre}
+bdi{font-weight:600}
+.ans{display:grid;grid-template-columns:110px 54px auto;gap:8px;align-items:center;justify-content:start;margin-top:6px}
+.fb{margin:6px 0 0;font-size:15px}.fb.y{color:var(--ok)}.fb.n{color:var(--red)}
+.log{margin-top:32px}.log .bar{margin-bottom:12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}th{font-weight:600;color:var(--soft)}td{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:980px){.bench{display:flex;flex-direction:column}.screens,.side{display:contents}.chain{order:2}.s2{order:3;flex:none}.s2 canvas{flex:none;height:250px}.side .pan{order:1}.side .pan+.pan{order:4}#ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 24px}.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>مختبر الاتصالات الافتراضي</h1><nav id="nav" aria-label="التجارب"></nav></div></header>
+<main><div class="in">
+<h2 id="ttl"></h2><p class="goal" id="goal"></p>
+<div class="bench">
+ <div class="screens">
+  <div class="scr"><div class="bar"><strong id="t1"></strong><span id="scopeBar" class="bar" style="margin:0">
+   <label>زمن/قسم <select id="tdiv"></select></label><label>CH1 <select id="v1"></select></label><label>CH2 <select id="v2"></select></label>
+   <button class="b" id="split"></button></span></div>
+   <canvas id="cv1" style="height:340px" role="img"></canvas>
+   <input class="pos" id="pos" type="range" min="0" max="100" step="0.5" aria-label="تحريك نافذة الزمن"><div class="ro" id="ro1"></div></div>
+  <div class="chain"><div class="bar"><strong>المخطط الصندوقي</strong><span id="prb" class="bar" style="margin:0"><span class="note" style="margin:0">اختر مجساً ثم انقر نقطة</span><button class="b" id="p1">CH1</button><button class="b" id="p2">CH2</button></span></div><div class="flow" id="flow"></div></div>
+  <div class="scr s2"><div class="bar"><strong id="t2"></strong><span id="specBar" class="bar" style="margin:0"><button class="b" id="sch"></button><button class="b" id="sdb"></button><button class="b" id="swd"></button></span></div>
+   <canvas id="cv2" role="img"></canvas><div class="ro" id="ro2"></div></div>
+ </div>
+ <div class="side">
+  <div class="pan"><h3>لوحة التحكم</h3><div id="ctl"></div><div class="acts"><button class="b" id="run"></button><button class="b" id="snd"></button><button class="b" id="rst">الإعداد الأصلي</button></div></div>
+  <div class="pan"><h3>القياسات</h3><dl id="meas"></dl><div class="acts"><button class="b go" id="rec">سجّل القراءة</button></div><p class="note" id="recn" role="status"></p></div>
+ </div>
+</div></div></main>
+<section class="sheet"><div class="in"><div class="two">
+ <div><h2>خطوات العمل</h2><ol class="st" id="steps"></ol></div>
+ <div><h2 style="margin-bottom:12px">القوانين والأسئلة</h2><div class="form" id="form"></div><ol id="qs"></ol></div></div>
+ <div class="log"><div class="bar"><h2 style="margin-inline-end:auto">سجل القراءات</h2><button class="b" id="cpy">انسخ الجدول</button><button class="b" id="clr">امسح قراءات هذه التجربة</button></div>
+ <p class="note" id="lnote">السجل محفوظ في هذا المتصفح فقط. انسخ الجدول والصقه في Excel أو Word لتسليم التقرير.</p><div class="scroll"><table id="tbl"></table></div></div>
+</div></section>
+<script>
+{
+/* ===== معالجة الإشارة ===== */
+const N=16384,T=.02,PI=Math.PI,TAU=2*PI,L10=x=>10*Math.log10(Math.max(x,1e-30));
+const gen=f=>Float64Array.from({length:N},(_,i)=>f(i*T/N,i));
+function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let l=2;l<=n;l<<=1){const h=l>>1,a=(inv?TAU:-TAU)/l,c=new Float64Array(h),s=new Float64Array(h);for(let k=0;k<h;k++){c[k]=Math.cos(a*k);s[k]=Math.sin(a*k)}
+  for(let i=0;i<n;i+=l)for(let k=0;k<h;k++){const p=i+k,q=p+h,x=re[q]*c[k]-im[q]*s[k],y=re[q]*s[k]+im[q]*c[k];re[q]=re[p]-x;im[q]=im[p]-y;re[p]+=x;im[p]+=y}}
+ if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
+const F=x=>{const re=Float64Array.from(x),im=new Float64Array(x.length);fft(re,im);return[re,im]};
+// H(f) تعيد معاملاً حقيقياً أو [حقيقي, تخيلي]
+function filt(x,H,dt=T/N){const[re,im]=F(x),n=x.length,df=1/(n*dt);for(let k=0;k<=n/2;k++){const h=H(k*df),a=h.length?h[0]:h,b=h.length?h[1]:0,q=(n-k)%n;
+  let r=re[k]*a-im[k]*b,i=re[k]*b+im[k]*a;re[k]=r;im[k]=i;if(q!==k){re[q]=r;im[q]=-i}}fft(re,im,1);return re}
+const lp=(fc,o=10)=>f=>1/Math.sqrt(1+(f/fc)**(2*o)),bp=(a,b)=>f=>f>=a&&f<=b?1:0;
+function hilb(x){const[re,im]=F(x),n=x.length;for(let k=1;k<n/2;k++){re[k]*=2;im[k]*=2}for(let k=n/2+1;k<n;k++)re[k]=im[k]=0;fft(re,im,1);return[re,im]}
+function amp(x,dt=T/N){const[re,im]=F(x),n=x.length,m=new Float64Array(n/2);for(let k=0;k<n/2;k++)m[k]=Math.hypot(re[k],im[k])*(k?2:1)/n;return{m,df:1/(n*dt)}}
+const pw=x=>{let s=0;for(const v of x)s+=v*v;return s/x.length},mean=x=>{let s=0;for(const v of x)s+=v;return s/x.length};
+const ac=x=>{const m=mean(x);return x.map(v=>v-m)};
+let seed=7;function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gau=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(TAU*r());
+const white=n=>{const r=rng(seed);return Float64Array.from({length:n},()=>gau(r))};
+function noisy(x,snr,H,off,dt){if(snr>=off)return x;const n=filt(white(x.length),H,dt),g=Math.sqrt(pw(x)/10**(snr/10)/pw(n));return x.map((v,i)=>v+g*n[i])}
+const erfc=x=>{const z=Math.abs(x),t=1/(1+z/2),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r},Q=x=>erfc(x/Math.SQRT2)/2;
+function J0(x){let s=0;for(let i=0;i<400;i++)s+=Math.cos(x*Math.sin(PI*(i+.5)/400));return s/400}
+// نسبة قدرة الرسالة إلى التشوه والتشويش عند المخرج
+function sinad(y,fs){const{m,df}=amp(y);let s=0,t=0;const ks=fs.map(f=>Math.round(f/df));for(let k=1;k<m.length;k++){t+=m[k]**2;if(ks.includes(k))s+=m[k]**2}return L10(s/Math.max(t-s,s*1e-7+1e-20))}
+const msg=(w,f)=>w==='two'?t=>(.6*Math.sin(TAU*f*t)+.4*Math.sin(2*TAU*f*t))/.8747:t=>Math.sin(TAU*f*t);
+const psum=s=>s.replace(/[^01]/g,'').slice(0,16)||'0';
+function psd(mk,n,dt,avg){const r=rng(99),acc=new Float64Array(n/2);for(let a=0;a<avg;a++){const{m}=amp(mk(r));for(let k=0;k<n/2;k++)acc[k]+=m[k]**2/avg}const mx=Math.max(...acc);return{m:acc.map(v=>Math.sqrt(v/mx)),df:1/(n*dt),psd:1}}
+/* ===== التنسيق ===== */
+const fx=(v,d=2)=>Number.isFinite(v)?String(+v.toFixed(d)):'∞',kh=(f,d=2)=>fx(f/1e3,d)+' kHz',tm=s=>{const a=Math.abs(s);return a>=1e-3?fx(s*1e3,3)+' ms':fx(s*1e6,2)+' µs'},db=(v,o)=>v>59?'> 59 dB':fx(v,1)+' dB',pc=v=>fx(v*100,1)+' %';
+const sci=v=>v===0?'0':v<1e-12?'< 1e-12':v>=.01?fx(v,4):v.toExponential(2);
+const R=(k,l,min,max,step,v,u,x)=>({k,l,min,max,step,v,u,...x}),C=(k,l,o,v,x)=>({k,l,o,v,...x});
+const NS='بلا تشويش عند أقصى قيمة';
+/* ===== التجارب ===== */
+const lineCode=(c,b)=>{const o=[];let l=-1,p=-1,cnt=0;const h=(a,d=a)=>o.push(a,d);
+ if(c==='hdb3'||c==='b8zs'||c==='ami'){for(let i=0;i<b.length;){
+   if(c==='hdb3'&&b.startsWith('0000',i)){if(cnt%2){h(0);h(0);h(0);h(p)}else{p=-p;h(p);h(0);h(0);h(p)}cnt=0;i+=4}
+   else if(c==='b8zs'&&b.startsWith('00000000',i)){[0,0,0,p,-p,0,-p,p].forEach(v=>h(v));i+=8}
+   else{if(b[i]==='1'){p=-p;cnt++;h(p)}else h(0);i++}}return o}
+ for(const x of b){const n=x==='1';
+  if(c==='unrz')h(+n);else if(c==='nrzl')h(n?1:-1);else if(c==='nrzi'){if(n)l=-l;h(l)}else if(c==='urz')h(+n,0);else if(c==='prz')h(n?1:-1,0);
+  else if(c==='man')h(n?-1:1,n?1:-1);else{if(!n)l=-l;h(l,-l);l=-l}}return o};
+const LCB={unrz:1,nrzl:1,nrzi:1,urz:2,prz:2,man:2,dman:2,ami:1,hdb3:1,b8zs:1};
+const gray=n=>n^n>>1;
+const SCH={2:'BPSK',4:'QPSK',8:'8PSK',16:'16-QAM',64:'64-QAM'};
+function consT(M){if(M===2)return[[-1,0],[1,0]];if(M===8){const a=[];for(let i=0;i<8;i++)a[gray(i)]=[Math.cos(TAU*i/8),Math.sin(TAU*i/8)];return a}
+ const m=Math.sqrt(M),k=Math.log2(m),e=Math.sqrt(2*(M-1)/3),a=[];for(let i=0;i<m;i++)for(let q=0;q<m;q++)a[gray(i)<<k|gray(q)]=[(2*i-m+1)/e,(2*q-m+1)/e];return a}
+function berT(M,g){const k=Math.log2(M);if(M<=4)return Q(Math.sqrt(2*g));if(M===8)return 2/3*Q(Math.sqrt(6*g)*Math.sin(PI/8));return 4/k*(1-1/Math.sqrt(M))*Q(Math.sqrt(3*k*g/(M-1)))}
+let acc={};
+const X=[
+{id:'am',n:'AM و DSB و SSB',t:'التضمين السعوي',g:'توليد إشارات AM و DSB-SC و SSB، قياس معامل التضمين من الشاشة، ومقارنة كاشف الغلاف بالكاشف المتزامن.',
+ c:[C('type','نوع التضمين',{am:'AM كامل (DSB-LC)',dsb:'DSB-SC بحامل مكبوت',usb:'SSB الجانب العلوي',lsb:'SSB الجانب السفلي'},'am'),C('w','إشارة الرسالة',{sin:'نغمة واحدة',two:'نغمتان fm و 2fm'},'sin'),
+  R('fm','تردد الرسالة fm',.1,3,.05,1,'kHz'),R('fc','تردد الحامل fc',10,50,.5,20,'kHz'),R('Ac','سعة الحامل Ac',.5,5,.1,2,'V'),R('mu','معامل التضمين μ',0,1.5,.01,.6,''),
+  C('det','الكاشف',{env:'كاشف غلاف (دايود + RC)',coh:'كاشف متزامن'},'env'),R('rc','ثابت الزمن RC',5,1000,5,100,'µs',{if:p=>p.det==='env'}),R('ph','خطأ طور المذبذب المحلي',0,90,1,0,'°',{if:p=>p.det==='coh'}),R('snr','SNR في القناة',0,60,1,60,'dB',{note:NS})],
+ ch:['m','r'],td:2e-4,flow:[{n:'m',l:'الرسالة'},'مُضمِّن',{n:'s',l:'الإشارة المضمَّنة'},'قناة + BPF',{n:'r',l:'المستقبَلة'},'كاشف',{n:'d',l:'خرج الكاشف'},'LPF 7 kHz',{n:'o',l:'الرسالة المستعادة'}],
+ run(p){const fm=p.fm*1e3,fc=p.fc*1e3,mf=msg(p.w,fm),m=gen(mf),A=p.Ac,u=p.mu,mh=hilb(m)[1],sb=p.type==='usb'?1:-1;
+  const s=gen((t,i)=>{const c=Math.cos(TAU*fc*t);return p.type==='am'?A*(1+u*m[i])*c:p.type==='dsb'?A*u*m[i]*c:A*u/2*(m[i]*c-sb*mh[i]*Math.sin(TAU*fc*t))});
+  const r=noisy(s,p.snr,bp(fc-7e3,fc+7e3),60);let d;
+  if(p.det==='env'){d=new Float64Array(N);let y=0;const a=Math.exp(-T/N/(p.rc*1e-6));for(let q=0;q<2;q++)for(let i=0;i<N;i++){y=Math.max(r[i],y*a);d[i]=y}}else d=gen((t,i)=>2*r[i]*Math.cos(TAU*fc*t+p.ph*PI/180));
+  const o=ac(filt(d,lp(7e3))),h=p.w==='two'?2:1,Pm=pw(m),am=p.type==='am',e=hilb(s);let mx=-1e9,mn=1e9;for(let i=0;i<N;i++){const a=TAU*fc*i*T/N,v=e[0][i]*Math.cos(a)+e[1][i]*Math.sin(a);mx=Math.max(mx,v);mn=Math.min(mn,v)}
+  const Pt=pw(s),Pc=am?A*A/2:0,W=h*fm,M=[];
+  if(am)M.push(['Vmax للغلاف',fx(mx)+' V'],['Vmin للغلاف',fx(mn)+' V'],['μ من الشاشة',fx((mx-mn)/(mx+mn))+(u>1?' (فوق التضمين)':'')]);
+  M.push(['عرض النطاق',kh(2*W)],['القدرة الكلية (1Ω)',fx(Pt,3)+' W'],['كفاءة القدرة η',Pt?pc((Pt-Pc)/Pt):'—'],['جودة الخرج SINAD',u&&pw(o)>1e-9?db(sinad(o,h>1?[fm,2*fm]:[fm])):'لا توجد إشارة']);
+  if(!am&&p.type!=='dsb')M[0]=['أعلى تردد جانبي عن fc',kh(W)];
+  return{dt:T/N,sig:{m,s,r,d,o},M,fr:{m:[0,1e4],s:[fc-8e3,fc+8e3],r:[fc-8e3,fc+8e3],d:[0,2.4*fc],o:[0,1e4]},mk:{s:[[fc,'fc']],r:[[fc,'fc']],d:[[fc,'fc'],[2*fc,'2fc']]}}},
+ f:['s(t) = Ac [1 + μ m(t)] cos(2π fc t)','μ = (Vmax − Vmin) / (Vmax + Vmin)','η = μ² / (2 + μ²)   (نغمة واحدة)','BW = 2 fm  (AM, DSB)   |   BW = fm  (SSB)','1/fc ≪ RC ≪ 1/fm'],
+ s:[['اضبط `μ = 0.5`، واقرأ Vmax و Vmin من الشاشة، ثم احسب μ وقارنه بجدول القياسات.',{type:'am',mu:.5,det:'env',rc:100,snr:60,w:'sin'},{ch1:'m',ch2:'s'}],['ارفع μ إلى `1.3`. لاحظ انقلاب الطور عند تقاطع الغلاف مع الصفر وتشوّه خرج كاشف الغلاف.',{type:'am',mu:1.3,det:'env',rc:100},{ch1:'s',ch2:'o'}],['اجعل RC كبيراً. الكاشف يعجز عن ملاحقة هبوط الغلاف (قطع قطري).',{type:'am',mu:.8,det:'env',rc:900},{ch1:'r',ch2:'d'}],['حوّل إلى DSB-SC. لاحظ اختفاء الحامل من الطيف، ثم جرّب الكاشفين وقارن SINAD.',{type:'dsb',mu:1,det:'coh',ph:0},{ch1:'s',ch2:'o'}],['مع DSB-SC اجعل خطأ الطور `90°`: الخرج يختفي. كرر مع SSB وقارن.',{type:'dsb',mu:1,det:'coh',ph:90},{ch1:'m',ch2:'o'}]],
+ q:[['قرأت Vmax = 6 V و Vmin = 2 V. كم μ؟',.5,.01,'','(6−2)/(6+2) = 0.5'],['ما كفاءة القدرة لإشارة AM بنغمة واحدة عند μ = 1؟',33.3,.5,'%','1/(2+1) = 33.3 %'],['رسالة عرضها 3 kHz. كم عرض نطاق AM؟',6,.05,'kHz','2 × 3 = 6 kHz']]},
+{id:'fm',n:'FM و PM',t:'التضمين الترددي والطوري',g:'دراسة أثر انحراف التردد على الطيف، التحقق من قاعدة كارسون، وإيجاد نقاط اختفاء الحامل (أصفار بيسل).',
+ c:[C('type','نوع التضمين',{fm:'FM ترددي',pm:'PM طوري'},'fm'),R('fm','تردد الرسالة fm',.5,3,.05,1,'kHz'),R('fc','تردد الحامل fc',40,100,1,60,'kHz'),R('Ac','سعة الحامل Ac',.5,5,.1,1,'V'),R('df','انحراف التردد Δf',.1,15,.01,5,'kHz',{if:p=>p.type==='fm'}),R('dp','انحراف الطور Δφ',.1,10,.1,5,'rad',{if:p=>p.type==='pm'}),R('snr','SNR في القناة',0,60,1,60,'dB',{note:NS})],
+ ch:['m','s'],td:2e-4,flow:[{n:'m',l:'الرسالة'},'VCO / مُضمِّن طور',{n:'s',l:'الإشارة المضمَّنة'},'قناة + BPF',{n:'r',l:'المستقبَلة'},'مميّز ترددي',{n:'d',l:'خرج المميّز'},'LPF 5 kHz',{n:'o',l:'الرسالة المستعادة'}],
+ run(p){const fm=p.fm*1e3,fc=p.fc*1e3,pmm=p.type==='pm',b=pmm?p.dp:p.df/p.fm,D=b*fm,m=gen(t=>Math.cos(TAU*fm*t)),s=gen(t=>p.Ac*Math.cos(TAU*fc*t+b*(pmm?Math.cos(TAU*fm*t):Math.sin(TAU*fm*t))));
+  const B=2*(D+fm),half=Math.max(B,8*fm)/2+fm,H=bp(Math.max(500,fc-half),fc+half),r=noisy(s,p.snr,H,60),[a,q]=hilb(r),d=new Float64Array(N);
+  if(pmm){for(let i=0;i<N;i++){const w=TAU*fc*i*T/N;let v=Math.atan2(q[i]*Math.cos(w)-a[i]*Math.sin(w),a[i]*Math.cos(w)+q[i]*Math.sin(w));if(i)v-=TAU*Math.round((v-d[i-1])/TAU);d[i]=v}const k=mean(d);for(let i=0;i<N;i++)d[i]=(d[i]-k)/b}
+  else for(let i=0;i<N;i++){const j=(i+N-1)%N;d[i]=(Math.atan2(q[i]*a[j]-a[i]*q[j],a[i]*a[j]+q[i]*q[j])/TAU*N/T-fc)/D}
+  const o=filt(d,lp(5e3)),{m:S,df}=amp(s),kc=Math.round(fc/df),tot=S.reduce((x,v)=>x+v*v,0);let w=S[kc]**2,j=0;while(w<.99*tot&&j<kc-1){j++;w+=S[kc-j]**2+S[kc+j]**2}
+  return{dt:T/N,sig:{m,s,r,d,o},M:[['معامل التضمين β',fx(b,3)],['انحراف التردد Δf',kh(D)],['BW حسب كارسون',kh(B)],['BW المقاس (99% قدرة)',kh(2*j*df)],['سعة الحامل المقاسة',fx(S[kc],3)+' V'],['Ac·|J₀(β)| نظرياً',fx(p.Ac*Math.abs(J0(b)),3)+' V'],['جودة الخرج SINAD',db(sinad(o,[fm]))]],
+   fr:{m:[0,1e4],s:[Math.max(0,fc-half-3e3),fc+half+3e3],r:[Math.max(0,fc-half-3e3),fc+half+3e3],d:[0,2e4],o:[0,1e4]},mk:{s:[[fc,'fc'],[fc-B/2,'كارسون'],[fc+B/2,'كارسون']],r:[[fc,'fc']]}}},
+ f:['s(t) = Ac cos(2π fc t + β sin 2π fm t)','β = Δf / fm','BW ≈ 2(Δf + fm) = 2 fm(β + 1)','A(fc ± n fm) = Ac |Jn(β)|'],
+ s:[['ابدأ بتضمين ضيق النطاق `β = 0.2`. الطيف يشبه AM: حامل وجانبان.',{type:'fm',fm:1,df:.2,snr:60},{ch1:'m',ch2:'s'}],['ارفع Δf إلى `5 kHz` وعُدّ الخطوط الجانبية ضمن حدود كارسون.',{type:'fm',fm:1,df:5},{ch1:'m',ch2:'s'}],['اضبط `Δf = 2.4 kHz` مع `fm = 1 kHz`: الحامل يكاد يختفي.',{type:'fm',fm:1,df:2.4},{ch1:'m',ch2:'s'}],['أدخل تشويشاً `SNR = 15 dB` وقارن الخرج عند Δf صغير وكبير.',{type:'fm',fm:1,df:8,snr:15},{ch1:'r',ch2:'o'}],['انتقل إلى PM وغيّر fm: لاحظ أن β ثابت بينما Δf يتغير، بعكس FM.',{type:'pm',dp:5,fm:2,snr:60},{ch1:'m',ch2:'s'}]],
+ q:[['Δf = 9 kHz و fm = 1.5 kHz. كم β؟',6,.02,'','9 / 1.5 = 6'],['للحالة نفسها، كم BW حسب كارسون؟',21,.1,'kHz','2(9 + 1.5) = 21 kHz'],['عند أي β يختفي الحامل أول مرة؟',2.405,.02,'','أول صفر للدالة J₀ هو 2.405']]},
+{id:'smp',n:'أخذ العينات',t:'أخذ العينات والتداخل الطيفي',g:'التحقق من نظرية نايكويست، ومشاهدة نسخ الطيف وظاهرة التداخل (Aliasing) وسماعها.',
+ c:[C('w','إشارة الدخل',{sin:'نغمة واحدة',two:'نغمتان f و 2f'},'sin'),R('f','تردد الإشارة f',.2,6,.05,1,'kHz'),R('fs','تردد أخذ العينات fs',1,24,.5,8,'kHz'),C('type','نوع أخذ العينات',{ideal:'نبضي (شبه مثالي)',nat:'طبيعي',flat:'مسطح القمة'},'flat'),R('duty','عرض النبضة τ/Ts',5,100,5,40,'%',{if:p=>p.type!=='ideal'}),R('co','قطع مرشح الاستعادة',.2,12,.1,4,'kHz')],
+ ch:['x','y'],td:2e-4,flow:[{n:'x',l:'الدخل'},'مُعايِن fs',{n:'y',l:'العينات'},'LPF استعادة',{n:'o',l:'الإشارة المستعادة'}],
+ run(p){const f=p.f*1e3,fs=p.fs*1e3,g=msg(p.w,f),G=t=>g(t+.13e-3),x=gen(G),dy=p.type==='ideal'?.02:p.duty/100,W=p.w==='two'?2*f:f;let on=0;
+  const y=gen(t=>{const u=t*fs+1e-9,k=Math.floor(u);if(u-k>=dy)return 0;on++;return p.type==='nat'?G(t):G(k/fs)}),o=filt(y,lp(p.co*1e3,14)).map(v=>v*N/on);
+  const al=Math.abs(W-fs*Math.round(W/fs)),bad=fs<=2*W;
+  return{dt:T/N,sig:{x,y,o},M:[['أعلى تردد في الدخل W',kh(W)],['معدل نايكويست 2W',kh(2*W)],['حزمة الحراسة fs − 2W',bad?'لا توجد':kh(fs-2*W)],['حالة التداخل',bad?'يوجد تداخل':'لا يوجد'],['التردد الظاهري لـ W',kh(al)],['جودة الاستعادة SINAD',pw(o)>1e-6?db(sinad(o,p.w==='two'?[f,2*f]:[f])):'لا توجد إشارة']],
+   fr:{x:[0,3e4],y:[0,3e4],o:[0,3e4]},mk:{y:[[fs/2,'fs/2'],[fs,'fs'],[2*fs,'2fs']],x:[[fs/2,'fs/2']],o:[[fs/2,'fs/2']]}}},
+ f:['fs ≥ 2W','Xs(f) = (1/Ts) Σ X(f − n fs)','fa = | f − n fs |','|H(f)| = sinc(f τ)   (مسطح القمة)'],
+ s:[['عاين نغمة `1 kHz` بتردد `8 kHz` وحدد نسخ الطيف حول fs و 2fs.',{w:'sin',f:1,fs:8,type:'flat',duty:40,co:4},{ch1:'x',ch2:'y'}],['شاهد الإشارة المستعادة، ثم ارفع قطع المرشح فوق `7 kHz` ولاحظ دخول النسخة الأولى.',{w:'sin',f:1,fs:8,co:4},{ch1:'x',ch2:'o'}],['اجعل `f = 5 kHz` مع `fs = 8 kHz`. ما تردد الخرج؟ اضغط «اسمع CH1» لتقارن.',{w:'sin',f:5,fs:8,type:'ideal',co:4},{ch1:'o',ch2:'x'}],['في المسطح القمة اجعل `τ/Ts = 100%` ولاحظ ضعف الترددات العالية بفعل sinc.',{w:'sin',f:3,fs:8,type:'flat',duty:100,co:4},{ch1:'x',ch2:'y'}]],
+ q:[['كلام عرضه 3.4 kHz. كم معدل نايكويست؟',6.8,.02,'kHz','2 × 3.4 = 6.8 kHz'],['نغمة 5 kHz عُيّنت بـ 8 kHz. ما التردد الظاهري؟',3,.02,'kHz','|5 − 8| = 3 kHz'],['كم حزمة الحراسة عند W = 3.4 و fs = 8 kHz؟',1.2,.02,'kHz','8 − 6.8 = 1.2 kHz']]},
+{id:'pcm',n:'PCM والتكميم',t:'التضمين النبضي المرمّز PCM',g:'قياس أثر عدد البتات على ضجيج التكميم، ومقارنة التكميم المنتظم بالضغط μ-law و A-law.',
+ c:[R('n','عدد البتات n',1,10,1,3,'bit'),R('f','تردد الإشارة f',.2,3.4,.05,.65,'kHz'),R('fs','تردد أخذ العينات fs',4,24,.5,8,'kHz'),R('A','سعة الدخل نسبةً لأقصى سعة',-50,0,1,0,'dB'),C('law','نوع التكميم',{no:'منتظم',mu:'μ-law (μ = 255)',a:'A-law (A = 87.6)'},'no')],
+ ch:['x','q'],td:2e-4,flow:[{n:'x',l:'الدخل'},'S/H',{n:'h',l:'العينات الممسوكة'},'مكمّم',{n:'q',l:'المكمَّمة'},'مرمّز',{n:'b',l:'قطار PCM'},'فك ترميز + LPF',{n:'o',l:'الخرج'}],
+ run(p){const f=p.f*1e3,fs=p.fs*1e3,A=10**(p.A/20),L=2**p.n,D=2/L,g=t=>A*Math.sin(TAU*f*t+.3),mu=255,Al=87.6,la=1+Math.log(Al),S=Math.sign;
+  const cp=v=>{const a=Math.abs(v);return p.law==='no'?v:p.law==='mu'?S(v)*Math.log(1+mu*a)/Math.log(1+mu):S(v)*(a<1/Al?Al*a:1+Math.log(Al*a))/la},ex=v=>{const a=Math.abs(v);return p.law==='no'?v:p.law==='mu'?S(v)*((1+mu)**a-1)/mu:S(v)*(a<1/la?a*la/Al:Math.exp(a*la-1)/Al)};
+  const K=Math.round(fs*T),v=Array.from({length:K},(_,i)=>g(i/fs)),c=v.map(a=>Math.max(0,Math.min(L-1,Math.floor((cp(a)+1)/D)))),q=c.map(a=>ex((a+.5)*D-1)),ix=t=>Math.min(K-1,Math.floor(t*fs+1e-9));
+  const Q1=gen(t=>q[ix(t)]),x=gen(g),h=gen(t=>v[ix(t)]),b=gen(t=>{const i=ix(t),j=Math.min(p.n-1,Math.floor((t*fs-i+1e-9)*p.n));return c[i]>>p.n-1-j&1}),sc=f=>{const z=PI*f/fs;return z?z/Math.sin(Math.min(z,2)):1};
+  const o=filt(Q1,f=>f<fs/2?sc(f):0),e=v.map((a,i)=>a-q[i]),R_=p.n*fs,th=p.law==='no'?6.02*p.n+1.76+p.A:p.law==='mu'?6.02*p.n+4.77-20*Math.log10(Math.log(256)):6.02*p.n+4.77-20*Math.log10(la);
+  return{dt:T/N,sig:{x,h,q:Q1,b,o},dig:{b:1},M:[['عدد المستويات L',L],['خطوة التكميم Δ',p.law==='no'?fx(D,4)+' V':'متغيرة'],['SQNR المقاس',fx(L10(pw(v)/pw(e)),1)+' dB'],[p.law==='no'?'SQNR النظري':'SQNR التقريبي للمستوى العالي',fx(th,1)+' dB'],['أقصى خطأ مقاس',fx(Math.max(...e.map(Math.abs)),4)+' V'],['معدل البتات Rb',fx(R_/1e3)+' kb/s'],['أقل عرض نطاق Rb/2',kh(R_/2)]],
+   fr:{x:[0,1.2e4],h:[0,3e4],q:[0,3e4],b:[0,3*R_],o:[0,1.2e4]},mk:{h:[[fs,'fs']],q:[[fs,'fs']],b:[[R_,'Rb']]}}},
+ f:['L = 2ⁿ ,   Δ = 2Vp / L','Nq = Δ² / 12','SQNR = 6.02 n + 1.76 dB   (جيبية كاملة السعة)','Rb = n fs'],
+ s:[['ابدأ بـ `n = 2`: عُدّ درجات السلم على الشاشة وقارنها مع L.',{n:2,A:0,law:'no',f:.65,fs:8},{ch1:'x',ch2:'q'}],['سجّل SQNR عند n من 2 إلى 8 بالترتيب، وارسم العلاقة. ما الميل لكل بت؟',{n:3,A:0,law:'no'},{ch1:'x',ch2:'q'}],['خفّض سعة الدخل إلى `-30 dB` مع تكميم منتظم وسجل SQNR.',{n:8,A:-30,law:'no'},{ch1:'x',ch2:'q'}],['كرر بنفس السعة مع μ-law وقارن: الضغط يحمي الإشارات الضعيفة.',{n:8,A:-30,law:'mu'},{ch1:'x',ch2:'q'}],['شاهد قطار البتات واقرأ أول كلمة PCM من الشاشة.',{n:4,A:0,law:'no'},{ch1:'q',ch2:'b',td:5e-5}]],
+ q:[['قناة هاتف: n = 8 و fs = 8 kHz. كم معدل البتات؟',64,.1,'kb/s','8 × 8 = 64 kb/s'],['كم مستوى يعطي n = 6؟',64,0,'','2⁶ = 64'],['كم تزيد SQNR لكل بت إضافي؟',6.02,.1,'dB','20 log₁₀ 2 = 6.02 dB']]},
+{id:'line',n:'ترميز الخط',t:'ترميز الخط',g:'مقارنة شفرات الخط من حيث المركبة المستمرة، التزامن، وعرض النطاق.',
+ c:[{k:'bits',l:'البتات (حتى 16)',txt:1,v:'1011000010000001'},C('code','الشفرة',{unrz:'NRZ أحادي القطب',nrzl:'NRZ-L قطبي',nrzi:'NRZ-I',urz:'RZ أحادي القطب',prz:'RZ قطبي',man:'Manchester (IEEE 802.3)',dman:'Differential Manchester',ami:'AMI ثنائي القطب',hdb3:'HDB3',b8zs:'B8ZS'},'man'),R('rb','معدل البتات Rb',.5,10,.5,2,'kb/s'),R('A','السعة',.5,5,.5,1,'V')],
+ ch:['b','l'],flow:[{n:'b',l:'البيانات'},'مرمّز الخط',{n:'l',l:'إشارة الخط'},{n:'k',l:'الساعة'}],
+ run(p){const b=psum(p.bits),sp=256,n=b.length*sp,Rb=p.rb*1e3,dt=1/Rb/sp,l=lineCode(p.code,b),mk=f=>Float64Array.from({length:n},(_,i)=>f(i));
+  const S=psd(r=>{let s='';for(let i=0;i<64;i++)s+=r()<.5?0:1;const c=lineCode(p.code,s);return Float64Array.from({length:2048},(_,i)=>c[i>>4])},2048,1/Rb/32,160);
+  let tr=0,run=1,mr=1;for(let i=1;i<l.length;i++)if(l[i]!==l[i-1]){tr++;run=1}else{run++;mr=Math.max(mr,run)}
+  return{dt,bits:b,sp,sig:{b:mk(i=>+b[i/sp|0]),l:mk(i=>p.A*l[i/(sp/2)|0]),k:mk(i=>+(i%sp<sp/2))},dig:{b:1,k:1},S,M:[['المركبة المستمرة DC',fx(p.A*mean(l),3)+' V'],['عدد الانتقالات',tr],['أطول مدة بلا انتقال',fx(mr/2,1)+' Tb'],['أول صفر في الطيف',kh(LCB[p.code]*Rb)],['مدة البت Tb',tm(1/Rb)]],fr:{b:[0,3.5*Rb],l:[0,3.5*Rb],k:[0,3.5*Rb]},mk:{l:[[Rb,'Rb'],[2*Rb,'2Rb']],b:[[Rb,'Rb'],[2*Rb,'2Rb']],k:[[Rb,'Rb'],[2*Rb,'2Rb']]},st:'طيف السعة النسبي لشفرة الخط (بيانات عشوائية)'}},
+ f:['Tb = 1 / Rb','أول صفر: Rb (NRZ, AMI)  |  2Rb (RZ, Manchester)','HDB3:  0000 → 000V  أو  B00V','B8ZS:  00000000 → 000VB0VB'],
+ s:[['اعرض NRZ-L ولاحظ المدة الطويلة بلا انتقالات عند تتابع الأصفار.',{code:'nrzl',bits:'1011000010000001'},{ch1:'b',ch2:'l'}],['انتقل إلى Manchester: انتقال في منتصف كل بت. ما الثمن في الطيف؟',{code:'man'},{ch1:'b',ch2:'l'}],['قارن AMI مع HDB3 على نفس البتات وحدد نبضات V و B.',{code:'hdb3',bits:'1000000001100001'},{ch1:'b',ch2:'l'}],['جرّب B8ZS مع ثمانية أصفار متتالية.',{code:'b8zs',bits:'1100000000101100'},{ch1:'b',ch2:'l'}]],
+ q:[['كم أقصى عدد أصفار متتالية على الخط في HDB3؟',3,0,'','كل أربعة أصفار تُستبدل، فيبقى 3 كحد أقصى'],['Manchester بمعدل 2 kb/s: أين أول صفر في الطيف؟',4,.02,'kHz','2Rb = 4 kHz'],['كم نبضة سالبة ينتج AMI للبتات 1011 إذا بدأ بالموجب؟',1,0,'','+ 0 − + : نبضة سالبة واحدة']]},
+{id:'dig',n:'ASK و FSK و PSK',t:'التضمين الرقمي الثنائي',g:'توليد الإشارات الثنائية، كشفها بالمُرابِط (Correlator) المتزامن، ومقارنة أدائها مع التشويش.',
+ c:[{k:'bits',l:'البتات (حتى 16)',txt:1,v:'1011001'},C('type','نوع التضمين',{ask:'ASK (OOK)',fsk:'BFSK',psk:'BPSK'},'psk'),R('rb','معدل البتات Rb',.5,5,.5,1,'kb/s'),R('cy','دورات الحامل لكل بت',2,8,1,4,''),R('sep','تباعد FSK بوحدة Rb',1,4,1,2,'',{if:p=>p.type==='fsk'}),R('eb','Eb/N0',-5,25,.5,25,'dB',{note:NS})],
+ ch:['b','r'],flow:[{n:'b',l:'البيانات'},'مُضمِّن',{n:'s',l:'المضمَّنة'},'قناة AWGN + BPF',{n:'r',l:'المستقبَلة'},'مُرابِط',{n:'c',l:'خرج المُرابِط'},'قرار',{n:'d',l:'البتات المكشوفة'}],
+ run(p){const b=psum(p.bits),sp=128,n=b.length*sp,Rb=p.rb*1e3,dt=1/Rb/sp,c1=p.cy+(p.type==='fsk'?p.sep:0),w=(c,i)=>Math.cos(TAU*c*i/sp),wave=(x,i)=>p.type==='ask'?x*w(p.cy,i):p.type==='fsk'?w(x?c1:p.cy,i):(x?1:-1)*w(p.cy,i),mk=f=>Float64Array.from({length:n},(_,i)=>f(i));
+  const s=mk(i=>wave(+b[i/sp|0],i)),g=10**(p.eb/10),off=p.eb>=25,Eb=p.type==='ask'?sp/4:sp/2,sg=off?0:Math.sqrt(Eb/2/g),nz=filt(white(4096),bp(0,(c1+4)*Rb),dt),r=mk(i=>s[i]+sg*nz[i]);
+  let a=0,d='';const c=mk(i=>{if(i%sp===0)a=0;a+=r[i]*(p.type==='fsk'?w(c1,i)-w(p.cy,i):w(p.cy,i))*2/sp;if(i%sp===sp-1)d+=a>(p.type==='ask'?.5:0)?1:0;return a});let er=0;for(let i=0;i<b.length;i++)er+=b[i]!==d[i];
+  const f0=p.cy*Rb,f1=c1*Rb,S=psd(R=>{const q=Array.from({length:32},()=>+(R()<.5));return Float64Array.from({length:2048},(_,i)=>wave(q[i>>6],i*2))},2048,1/Rb/64,80),mm=p.type==='fsk'?[[f0,'f0'],[f1,'f1']]:[[f0,'fc']],fr=[Math.max(0,f0-4*Rb),f1+4*Rb],th=Q(Math.sqrt(p.type==='psk'?2*g:g));
+  return{dt,bits:b,sp,dbits:d,sig:{b:mk(i=>+b[i/sp|0]),s,r,c,d:mk(i=>+d[i/sp|0])},dig:{b:1,d:1},S,M:[['البتات المرسلة',b],['البتات المكشوفة',d],['عدد الأخطاء',er],['BER النظري',off?'≈ 0':sci(th)],['عرض النطاق (صفر لصفر)',kh(f1-f0+2*Rb)],[p.type==='fsk'?'f0 / f1':'fc',p.type==='fsk'?fx(f0/1e3)+' / '+kh(f1):kh(f0)]],fr:{b:fr,s:fr,r:fr,c:fr,d:fr},mk:{b:mm,s:mm,r:mm,c:mm,d:mm},st:'طيف السعة النسبي للإشارة المضمَّنة (بيانات عشوائية)'}},
+ f:['BPSK:  Pb = Q(√(2Eb/N0))','ASK, FSK متزامن:  Pb = Q(√(Eb/N0))','BW = 2Rb  (ASK, PSK)','BW = |f1 − f0| + 2Rb  (FSK)'],
+ s:[['قارن أشكال ASK و FSK و PSK لنفس البتات بلا تشويش.',{type:'ask',bits:'1011001',eb:25},{ch1:'b',ch2:'s'}],['في FSK اضبط التباعد على 4 وشاهد القمتين في الطيف.',{type:'fsk',sep:4,eb:25},{ch1:'b',ch2:'s'}],['مع BPSK راقب خرج المُرابِط: القيمة عند نهاية كل بت هي أساس القرار.',{type:'psk',eb:25},{ch1:'b',ch2:'c'}],['أضف تشويشاً `Eb/N0 = 3 dB` واضغط «التقاط جديد» عدة مرات وسجّل عدد الأخطاء لكل نوع.',{type:'ask',eb:3,bits:'1011001011100100'},{ch1:'r',ch2:'c'}]],
+ q:[['BFSK: f0 = 4 kHz و f1 = 6 kHz و Rb = 1 kb/s. كم BW؟',4,.02,'kHz','2 + 2×1 = 4 kHz'],['بكم dB يتفوق BPSK على FSK المتزامن عند نفس Pb؟',3,.05,'dB','عامل 2 داخل الجذر = 3 dB'],['BPSK بمعدل 2 kb/s: كم BW من صفر لصفر؟',4,.02,'kHz','2Rb = 4 kHz']]},
+{id:'qam',n:'QAM و BER',t:'مخطط الكوكبة ومعدل الخطأ',g:'مشاهدة تأثير التشويش وخطأ الطور على الكوكبة، وقياس BER بمحاكاة مونت كارلو ومقارنته بالنظري.',main:'con',
+ c:[C('M','التضمين',SCH,'16'),R('eb','Eb/N0',-2,20,.5,10,'dB'),R('ph','خطأ طور المستقبل',0,45,1,0,'°'),R('rs','معدل الرموز Rs',1,20,1,10,'MBd'),R('al','معامل التدحرج α',0,1,.05,.25,'')],
+ flow:[{t:'بتات عشوائية'},'خريطة Gray',{t:'I / Q'},'AWGN',{t:'رموز مستقبَلة'},'أقرب نقطة',{t:'عدّاد الأخطاء'}],
+ run(p,more){const M=+p.M,k=Math.log2(M),C_=consT(M),g=10**(p.eb/10),sg=Math.sqrt(1/(2*k*g)),key=JSON.stringify(p);if(acc.key!==key)acc={key,b:0,e:0,ev:0,n:0,r:rng(seed)};
+  const cs=Math.cos(p.ph*PI/180),sn=Math.sin(p.ph*PI/180),pts=[],n=more===0&&acc.n?0:6000;
+  for(let i=0;i<n;i++){const s=acc.r()*M|0,[a,q]=C_[s],x=a*cs-q*sn+sg*gau(acc.r),y=a*sn+q*cs+sg*gau(acc.r);let bd=1e9,d=0;for(let j=0;j<M;j++){const v=(x-C_[j][0])**2+(y-C_[j][1])**2;if(v<bd){bd=v;d=j}}
+   for(let z=s^d;z;z&=z-1)acc.e++;acc.b+=k;acc.n++;acc.ev+=(x-a)**2+(y-q)**2;if(i<1800)pts.push([x,y,s!==d])}
+  if(n)acc.p=pts;const eta=k/(1+p.al),sh=(2**eta-1)/eta;
+  return{C:C_,k,pts:acc.p,M:[['BER المقاس',acc.e?sci(acc.e/acc.b):'< '+sci(1/acc.b)],['BER النظري (طور صفر)',sci(berT(M,g))],['البتات المرسلة',acc.b.toLocaleString('en')],['البتات الخاطئة',acc.e.toLocaleString('en')],['EVM',pc(Math.sqrt(acc.ev/acc.n))],['Es/N0',fx(p.eb+10*Math.log10(k),1)+' dB'],['معدل البتات',fx(p.rs*k)+' Mb/s'],['عرض النطاق',fx(p.rs*(1+p.al))+' MHz'],['الكفاءة الطيفية',fx(eta)+' b/s/Hz'],['حد شانون لـ Eb/N0',fx(L10(sh),1)+' dB']]}},
+ f:['k = log₂ M ,   Rb = k Rs','BW = Rs (1 + α)','Es/N0 = Eb/N0 + 10 log₁₀ k','M-QAM: Pb ≈ (4/k)(1 − 1/√M) Q(√(3k/(M−1) · Eb/N0))'],
+ s:[['شغّل QPSK عند `Eb/N0 = 6 dB` واترك العدّاد يجمع، ثم قارن المقاس بالنظري.',{M:'4',eb:6,ph:0}],['انتقل إلى 16-QAM ثم 64-QAM بنفس Eb/N0: لاحظ تقارب النقاط وارتفاع BER.',{M:'64',eb:10,ph:0}],['سجّل BER لـ 16-QAM عند 4 و 6 و 8 و 10 dB وقارنها بالمنحنى.',{M:'16',eb:4,ph:0}],['أدخل خطأ طور `10°` مع QPSK ثم 64-QAM. أيهما أكثر تحسساً؟',{M:'64',eb:16,ph:10}]],
+ q:[['كم بت يحمل رمز 64-QAM؟',6,0,'bit','log₂ 64 = 6'],['أرسلت 40 Mb/s بـ 16-QAM. كم معدل الرموز؟',10,.05,'MBd','40 / 4 = 10 MBd'],['Rs = 10 MBd و α = 0.25. كم عرض النطاق؟',12.5,.05,'MHz','10 × 1.25 = 12.5 MHz']]},
+{id:'eye',n:'مخطط العين و ISI',t:'تشكيل النبضات ومخطط العين',g:'فهم التداخل بين الرموز ISI، ودور مرشح جيب التمام المرفوع، واختيار لحظة العيّنة من مخطط العين.',main:'eye',
+ c:[C('pulse','شكل النبضة',{rc:'جيب تمام مرفوع',rect:'مستطيلة'},'rc'),R('al','معامل التدحرج α',0,1,.05,.5,'',{if:p=>p.pulse==='rc'}),C('lv','المستويات',{2:'ثنائي (2-PAM)',4:'4-PAM'},'2'),R('rs','معدل الرموز Rs',1,20,.5,4,'kBd'),R('bw','نطاق القناة نسبةً إلى Rs',.2,5,.05,5,'× Rs',{note:'قناة RC من الدرجة الأولى، مثالية عند أقصى قيمة'}),R('snr','SNR',5,50,1,30,'dB',{note:NS}),R('to','إزاحة لحظة العيّنة',-50,50,1,0,'% Ts')],
+ ch:['r'],one:1,flow:[{t:'رموز'},'مرشح تشكيل',{n:'x',l:'المرسَلة'},'قناة + تشويش',{n:'r',l:'المستقبَلة'},'مُعايِن + قرار',{t:'الرموز المكشوفة'}],
+ run(p,m,v){const sp=64,K=N/sp,Rs=p.rs*1e3,dt=1/Rs/sp,L=+p.lv,r0=rng(seed+5),a=Array.from({length:K},()=>2*(r0()*L|0)/(L-1)-1),imp=new Float64Array(N);let x;
+  if(p.pulse==='rc'){a.forEach((v,i)=>imp[i*sp]=v*sp);const al=p.al;x=filt(imp,f=>{const u=f/Rs,A=(1-al)/2,B=(1+al)/2;return u<A||(!al&&u===.5)?(u===.5?.5:1):u>B||!al?0:.5*(1+Math.cos(PI/al*(u-A)))},dt)}else x=imp.map((_,i)=>a[Math.floor((i+sp/2)/sp)%K]);
+  const fc=p.bw*Rs,y=p.bw>=5?x:filt(x,f=>{const u=f/fc,d=1+u*u;return[1/d,-u/d]},dt),r=noisy(y,p.snr,lp(2*Rs,6),50,dt),o=Math.round(p.to/100*sp),src=v&&v.ch1==='x'?x:r;
+  const hi=Array(L).fill(-9),lo=Array(L).fill(9);let er=0;for(let i=0;i<K;i++){const z=src[(i*sp+o+N)%N],l=Math.round((a[i]+1)*(L-1)/2);hi[l]=Math.max(hi[l],z);lo[l]=Math.min(lo[l],z);er+=Math.max(0,Math.min(L-1,Math.round((z+1)*(L-1)/2)))!==l}
+  let op=9;for(let l=1;l<L;l++)op=Math.min(op,(lo[l]-hi[l-1])*(L-1)/2);
+  return{dt,sp,K,to:p.to/100,sig:{x,r},eye:src,M:[['فتحة العين عند العيّنة',op>0?pc(op):'مغلقة'],['أخطاء القرار من '+K,er],['عرض نطاق النبضة',p.pulse==='rc'?kh(Rs*(1+p.al)/2):kh(Rs)+' (أول صفر)'],['نايكويست الأدنى Rs/2',kh(Rs/2)],['معدل البتات',fx(Rs*Math.log2(L)/1e3)+' kb/s'],['مدة الرمز Ts',tm(1/Rs)]],fr:{x:[0,3*Rs],r:[0,3*Rs]},mk:{x:[[Rs/2,'Rs/2'],[Rs,'Rs']],r:[[Rs/2,'Rs/2'],[Rs,'Rs']]}}},
+ f:['BW = (Rs / 2)(1 + α)','p(nTs) = 0 ,  n ≠ 0   (شرط نايكويست)','Rb = Rs log₂ L'],
+ s:[['ابدأ بـ `α = 0.5` بلا تشويش: كل المسارات تمر بنقطة واحدة عند لحظة العيّنة.',{pulse:'rc',al:.5,lv:'2',bw:5,snr:50,to:0},{ch1:'r'}],['خفّض α إلى `0` ولاحظ ضيق العين أفقياً، ثم أزِح لحظة العيّنة `10%`.',{pulse:'rc',al:0,bw:5,snr:50,to:10},{ch1:'r'}],['ضيّق القناة إلى `0.3 Rs`: التداخل يغلق العين. حرّك لحظة العيّنة لأوسع فتحة.',{pulse:'rc',al:.5,bw:.3,snr:50,to:0},{ch1:'r'}],['انتقل إلى 4-PAM عند `SNR = 20 dB` وقارن فتحة العين.',{pulse:'rc',al:.5,lv:'4',bw:5,snr:20,to:0},{ch1:'r'}]],
+ q:[['Rs = 4 kBd و α = 0.5. كم عرض النطاق الأساسي؟',3,.02,'kHz','2 × 1.5 = 3 kHz'],['ما أقل عرض نطاق نظري لـ Rs = 10 kBd؟',5,.02,'kHz','Rs/2 = 5 kHz'],['4-PAM بمعدل 4 kBd. كم معدل البتات؟',8,.02,'kb/s','4 × 2 = 8 kb/s']]}];
+/* ===== الحالة ===== */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),md=s=>esc(ltr(s)).replace(/`([^`]+)`/g,'<bdi dir="ltr">$1</bdi>'),KEY='commlab1',ltr=s=>String(s).replace(/(\d[\d.]*)(?= ?[A-Za-zΩ%°×-])/g,'\u200e$1');
+const defP=x=>Object.fromEntries(x.c.map(c=>[c.k,c.v])),defV=x=>({ch1:x.ch?.[0],ch2:x.ch?.[1]||'',td:x.td||0,pos:0,v1:0,v2:0,split:1,db:0,wide:0,sch:2});
+let S,E,P,V,r,probe=1,running=false,cur={},hover=null,audio=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function boot(d){let o=d&&d.p?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ S={exp:'am',p:{},v:{},log:[],ans:{},...(o||{})};for(const x of X){S.p[x.id]={...defP(x),...S.p[x.id]};S.v[x.id]={...defV(x),...S.v[x.id]}}
+ const h=location.hash.slice(1);open(X.some(x=>x.id===h)?h:S.exp)}
+const TD=[5e-6,1e-5,2e-5,5e-5,1e-4,2e-4,5e-4,1e-3,2e-3,5e-3],VD=[.01,.02,.05,.1,.2,.5,1,2,5];
+function open(id){E=X.find(x=>x.id===id)||X[0];S.exp=E.id;P=S.p[E.id];V=S.v[E.id];running=false;cur={};hover=null;stopAudio();
+ $('nav').innerHTML=X.map(x=>`<button data-x="${x.id}" aria-pressed="${x===E}">${x.n}</button>`).join('');
+ const a=$('nav').querySelector('[aria-pressed=true]'),nr=$('nav').getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<nr.left||ar.right>nr.right)$('nav').scrollLeft+=ar.left-nr.left-(nr.width-ar.width)/2;
+ $('ttl').textContent=E.t;$('goal').textContent=ltr(E.g);
+ $('ctl').innerHTML=E.c.map(c=>`<div class="ctl" id="w-${c.k}"><label for="c-${c.k}">${ltr(c.l)}</label>`+(c.o?`<select id="c-${c.k}" data-k="${c.k}">${Object.entries(c.o).map(([k,l])=>`<option value="${k}">${ltr(l)}</option>`).join('')}</select>`:c.txt?`<input type="text" id="c-${c.k}" data-k="${c.k}" inputmode="numeric" maxlength="16" autocomplete="off">`:`<div class="r"><input type="range" id="c-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}"><input type="number" id="n-${c.k}" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.l}"><span class="u">${c.u}</span></div>`)+(c.note?`<p class="note">${ltr(c.note)}</p>`:'')+'</div>').join('');
+ $('form').innerHTML=E.f.map(f=>`<div>${esc(f)}</div>`).join('');
+ $('steps').innerHTML=E.s.map((s,i)=>`<li><span>${md(s[0])}</span><button class="b" data-s="${i}">اضبط الأجهزة</button></li>`).join('');
+ $('qs').innerHTML=E.q.map((q,i)=>`<li><label for="q${i}">${esc(ltr(q[0]))}</label><div class="ans"><input id="q${i}" inputmode="decimal" autocomplete="off" value="${esc(S.ans[E.id+i]||'')}"><span dir="ltr">${q[3]}</span><button class="b" data-q="${i}">تحقق</button></div><p class="fb" id="f${i}" role="status"></p></li>`).join('');
+ $('v1').innerHTML=$('v2').innerHTML='<option value="0">تلقائي</option>'+VD.map(v=>`<option value="${v}">${v<1?v*1e3+' mV':v+' V'}</option>`).join('');
+ const m=E.main;$('scopeBar').hidden=$('pos').hidden=!!m;$('prb').hidden=m==='con';$('p2').hidden=!!E.one;$('specBar').hidden=m==='con';if(E.one)probe=1;
+ $('t1').textContent=m==='con'?'مخطط الكوكبة':m==='eye'?'مخطط العين':'راسم الإشارة';$('cv1').style.height=m==='con'?'400px':innerWidth<600?'250px':'340px';
+ syncC();table();calc()}
+function syncC(){for(const c of E.c){const e=$('c-'+c.k);if(document.activeElement!==e)e.value=P[c.k];const n=$('n-'+c.k);if(n&&document.activeElement!==n)n.value=P[c.k];$('w-'+c.k).hidden=!!(c.if&&!c.if(P))}}
+function calc(more){r=E.run(P,more,V);
+ $('meas').innerHTML=r.M.map(([a,b])=>`<div><dt>${ltr(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+ $('flow').innerHTML=E.flow.map((f,i)=>{const nx=E.flow[i+1],ar=nx&&!(f.n&&nx.n)?'<span class="arr">→</span>':'';return(typeof f==='string'?`<span class="blk" dir="auto">${f}</span>`:f.t?`<span>${f.t}</span>`:`<button class="nod${V.ch1===f.n?' n1':''}${V.ch2===f.n?' n2':''}" data-n="${f.n}" dir="auto">${f.l}</button>`)+ar}).join('');
+ if(!E.main){const tot=r.dt*r.sig[V.ch1].length,o=TD.filter(t=>t*10<tot*.999);$('tdiv').innerHTML=(r.bits?'<option value="0">كامل</option>':'')+o.map(t=>`<option value="${t}">${tm(t)}</option>`).join('');if(!o.includes(V.td))V.td=r.bits?0:2e-4;$('tdiv').value=V.td;$('v1').value=V.v1;$('v2').value=V.v2;$('pos').value=V.pos;$('pos').hidden=!V.td;$('split').textContent=V.split?'القناتان منفصلتان':'القناتان متراكبتان'}
+ $('p1').className='b'+(probe===1?' on':'');$('p2').className='b'+(probe===2?' on':'');
+ $('run').textContent=E.main==='con'?(running?'أوقف العدّ':'شغّل العدّ'):'التقاط جديد';$('run').hidden=!(E.main||E.c.some(c=>c.k==='snr'||c.k==='eb'));
+ $('snd').hidden=!!(E.main||r.bits);$('snd').textContent=audio?'أوقف الصوت':'اسمع CH1';
+ $('sdb').textContent=V.db?'مقياس dB':'مقياس خطي';$('swd').textContent=V.wide?'مدى واسع':'مدى تلقائي';$('sch').textContent='CH'+specCh();$('sch').hidden=!!(E.one||r.S);
+ $('t2').textContent=E.main==='con'?'منحنى BER':r.st||'محلل الطيف';if(audio)play();draw()}
+const specCh=()=>V.sch===2&&V.ch2?2:1;
+/* ===== الرسم ===== */
+const K1='#d09018',K2='#2f9fd0',GR='#24343c',TX='#b9c7ce';
+function ctx(id){const c=$(id),w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!==w*d||c.height!==h*d){c.width=w*d;c.height=h*d}const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.font='13px "IBM Plex Sans Arabic",sans-serif';g.direction='ltr';g.lineWidth=1;g.lineJoin='round';g.textAlign='left';return[g,w,h]}
+const ln=(g,a,b,c,d,s)=>{g.strokeStyle=s;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+function win(){const n=r.sig[V.ch1].length,k=V.td?Math.round(V.td*10/r.dt):n;return[Math.round((n-k)*V.pos/100),k]}
+function scope(){const[g,w,h]=ctx('cv1'),[i0,k]=win(),dy=h/8;for(let i=1;i<10;i++)ln(g,i*w/10,0,i*w/10,h,i===5?'#3d525d':GR);for(let i=1;i<8;i++)ln(g,0,i*dy,w,i*dy,i===4?'#3d525d':GR);
+ const two=V.ch2&&V.split,info=[],vs=[];
+ [[V.ch1,V.v1,K1,two?2:4],[V.ch2,V.v2,K2,two?6:4]].forEach(([id,vd,col,mid],ci)=>{if(!id||!r.sig[id])return;const y=r.sig[id];let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));const dg=r.dig?.[id];
+  vd=+vd||VD.find(v=>pk/v<=(two?1.95:3.9))||5;const z=dg&&two?mid+1:mid,Y=v=>(z-v/vd)*dy;vs[ci]=y;info.push(`CH${ci+1} ${vd<1?vd*1e3+' mV':vd+' V'}/div`);
+  g.strokeStyle=col;g.lineWidth=k/w>8?1:2;g.save();g.beginPath();if(two)g.rect(0,ci?h/2:0,w,h/2);else g.rect(0,0,w,h);g.clip();g.beginPath();
+  if(k<=2*w)for(let i=0;i<=k&&i0+i<y.length;i++){const X=i*w/k;i?g.lineTo(X,Y(y[i0+i])):g.moveTo(X,Y(y[i0]))}
+  else for(let X=0;X<w;X++){const a=i0+Math.floor(X*k/w),b=Math.min(y.length-1,i0+Math.floor((X+1)*k/w));let lo=1e9,hi=-1e9;for(let i=a;i<=b;i++){lo=Math.min(lo,y[i]);hi=Math.max(hi,y[i])}X?g.lineTo(X,Y(lo)):g.moveTo(X,Y(lo));g.lineTo(X,Y(hi))}
+  g.stroke();g.restore();g.lineWidth=1;g.fillStyle=col;g.beginPath();g.moveTo(0,z*dy-5);g.lineTo(8,z*dy);g.lineTo(0,z*dy+5);g.fill()});
+ if(r.bits){g.textAlign='center';for(let i=0;i<r.bits.length;i++){const X=((i+.5)*r.sp-i0)*w/k;if(X>0&&X<w){ln(g,X-r.sp*w/k/2,0,X-r.sp*w/k/2,h,'#4b626e');g.fillStyle='#fff';g.fillText(r.bits[i],X,15)}}g.textAlign='left'}
+ let t=info.join('   ')+`   ${tm(V.td||k*r.dt/10)}/div`;
+ const cx=x=>(i0+x*k)*r.dt;if(cur.a!=null){[cur.a,cur.b].forEach(x=>ln(g,x*w,0,x*w,h,'#fff'));const d=Math.abs(cur.b-cur.a)*k*r.dt;t=`Δt = ${tm(d)}   1/Δt = ${d?kh(1/d,3):'—'}`}
+ else if(hover?.c===1){ln(g,hover.x*w,0,hover.x*w,h,'#8fa3ad');const i=Math.min(vs[0].length-1,Math.round(i0+hover.x*k));t=`t = ${tm(cx(hover.x))}   `+vs.map((v,c)=>v?`CH${c+1} = ${fx(v[i],3)} V`:'').join('   ')}
+ $('ro1').textContent=t;$('cv1').setAttribute('aria-label','راسم الإشارة: '+info.join('، '))}
+function spec(){const[g,w,h]=ctx('cv2'),id=specCh()===2?V.ch2:V.ch1,s=r.S||amp(r.sig[id],r.dt),pb=24,pl=46,W=w-pl-10,H=h-pb-22,mx0=Math.max(...s.m)||1,A=r.fr[id]||[0,1e4];let[a,b]=A;if(V.wide){a=0;b=Math.min(s.df*(s.m.length-1),b*2.5)}
+ const X=f=>pl+(f-a)/(b-a)*W,nice=v=>{const e=10**Math.floor(Math.log10(v)),m=v/e;return(m<=1?1:m<=2?2:m<=5?5:10)*e},cap=v=>{const e=10**Math.floor(Math.log10(v)),m=v/e;return[1,1.2,1.6,2,2.4,3,4,5,6,8,10].find(q=>m<=q)*e};let top,bot,Y;
+ if(V.db){top=Math.ceil(20*Math.log10(mx0)/10)*10;bot=top-60;Y=v=>22+Math.max(0,Math.min(1,(top-20*Math.log10(v+1e-12))/60))*H}else{top=cap(mx0*(r.S?1:1.02));bot=0;Y=v=>22+(1-v/top)*H}
+ g.fillStyle=TX;for(let i=0;i<=(V.db?3:4);i++){const q=i/(V.db?3:4),y=22+q*H;ln(g,pl,y,w-10,y,GR);g.textAlign='right';g.fillText(fx(top-q*(top-bot),3),pl-6,y+4)}
+ const st=nice((b-a)/(w<500?4:8));g.textAlign='center';for(let f=Math.ceil(a/st)*st;f<=b*1.0001;f+=st){ln(g,X(f),22,X(f),22+H,GR);if(X(f)<w-34)g.fillText(fx(f/1e3,2),X(f),h-7)}g.textAlign='right';g.fillText('kHz',w-4,h-7);g.textAlign='left';g.fillText(V.db?(r.S?'dB':'dBV'):(r.S?'نسبي':'V'),4,14);
+ const col=r.S?K2:specCh()===2?K2:K1,k0=Math.max(0,Math.ceil(a/s.df)),k1=Math.min(s.m.length-1,Math.floor(b/s.df));
+ let lx=-99;(r.mk?.[id]||[]).forEach(([f,l])=>{if(f<a||f>b)return;g.setLineDash([4,4]);ln(g,X(f),18,X(f),22+H,'#6d838e');g.setLineDash([]);g.fillStyle='#fff';g.textAlign='center';g.fillText(l,Math.min(w-26,Math.max(pl+18,X(f))),14)});
+ g.strokeStyle=col;g.lineWidth=2;g.beginPath();if(s.psd)for(let k=k0;k<=k1;k++)k===k0?g.moveTo(X(k*s.df),Y(s.m[k])):g.lineTo(X(k*s.df),Y(s.m[k]));else{const d=W/(k1-k0);if(d<.8)g.lineWidth=1;for(let k=k0;k<=k1;k++)if(Y(s.m[k])<22+H-.4){g.moveTo(X(k*s.df),22+H);g.lineTo(X(k*s.df),Y(s.m[k]))}}g.stroke();g.lineWidth=1;
+ let t='مرّر المؤشر أو المس الشاشة لقراءة أي مركبة';$('ro2').style.direction='rtl';$('ro2').style.textAlign='right';if(hover?.c===2){const f=a+(hover.x*w-pl)/W*(b-a),rad=Math.max(1,Math.round(8/W*(b-a)/s.df)),kc=Math.round(f/s.df);let k=Math.max(k0,Math.min(k1,kc));if(!s.psd)for(let j=Math.max(k0,kc-rad);j<=Math.min(k1,kc+rad);j++)if(s.m[j]>s.m[k])k=j;ln(g,X(k*s.df),22,X(k*s.df),22+H,'#8fa3ad');t=`f = ${kh(k*s.df,3)}   ${r.S?'':fx(s.m[k],4)+' V   '}${fx(20*Math.log10(s.m[k]+1e-12),1)} ${r.S?'dB':'dBV'}`;$('ro2').style.direction='ltr';$('ro2').style.textAlign='left'}
+ $('ro2').textContent=t;$('cv2').setAttribute('aria-label',$('t2').textContent)}
+function eye(){const[g,w,h]=ctx('cv1'),y=r.eye,sp=r.sp;let pk=1;for(const v of y)pk=Math.max(pk,Math.abs(v));pk*=1.08;const Y=v=>h/2-v/pk*h/2;for(let i=1;i<8;i++)ln(g,i*w/8,0,i*w/8,h,GR);[-1,0,1].forEach(v=>ln(g,0,Y(v),w,Y(v),'#3d525d'));
+ g.strokeStyle='rgba(208,144,24,.32)';g.lineWidth=1.3;g.beginPath();for(let s=0;s<r.K;s++)for(let i=0;i<=2*sp;i++){const v=y[(s*sp+i)%y.length],X=i*w/(2*sp);i?g.lineTo(X,Y(v)):g.moveTo(X,Y(v))}g.stroke();
+ const X=(.5+r.to/2)*w;ln(g,X,0,X,h,'#fff');g.fillStyle='#fff';g.textAlign=X>w*.7?'right':'left';g.fillText('لحظة العيّنة',X+(X>w*.7?-6:6),h-8);$('ro1').textContent=`2 Ts = ${tm(2*sp*r.dt)}   ${r.K} symbols`;$('cv1').setAttribute('aria-label','مخطط العين')}
+function con(){const[g,w,h]=ctx('cv1'),L=P.M==='64'?1.75:1.6,s=Math.min(w,h)/2/L,X=x=>w/2+x*s,Y=y=>h/2-y*s;ln(g,0,h/2,w,h/2,'#3d525d');ln(g,w/2,0,w/2,h,'#3d525d');g.fillStyle=TX;g.fillText('I',w-14,h/2-6);g.fillText('Q',w/2+6,14);
+ for(const[x,y,e]of r.pts){g.fillStyle=e?'#ff7a5c':'rgba(47,159,208,.6)';g.fillRect(X(x)-1.2,Y(y)-1.2,2.4,2.4)}
+ g.textAlign='center';r.C.forEach(([x,y],i)=>{ln(g,X(x)-5,Y(y),X(x)+5,Y(y),'#fff');ln(g,X(x),Y(y)-5,X(x),Y(y)+5,'#fff');if(r.k<5){const t=i.toString(2).padStart(r.k,'0');g.lineWidth=4;g.strokeStyle='#0c1519';g.strokeText(t,X(x),Y(y)-10);g.lineWidth=1;g.fillStyle='#fff';g.fillText(t,X(x),Y(y)-10)}});
+ $('ro1').textContent='';const e=document.createElement('span');e.dir='rtl';e.textContent='النقاط الحمراء رموز وصلت إلى قرار خاطئ';$('ro1').append(e);$('cv1').setAttribute('aria-label','مخطط الكوكبة '+SCH[P.M]);
+ {const[g,w,h]=ctx('cv2'),pl=46,W=w-pl-14,H=h-46,X=d=>pl+(d+2)/22*W,Y=b=>16+Math.min(1,-Math.log10(Math.max(b,1e-9))/6)*H;g.fillStyle=TX;for(let i=0;i<=6;i++){ln(g,pl,16+i*H/6,w-14,16+i*H/6,GR);g.textAlign='right';g.fillText(i?'1e-'+i:'1',pl-6,20+i*H/6)}g.textAlign='center';for(let d=0;d<=20;d+=4){ln(g,X(d),16,X(d),16+H,GR);g.fillText(d,X(d),h-14)}g.textAlign='left';g.fillText('Eb/N0 (dB)',pl,h-1);
+  const cv=(M,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();let on=0;for(let d=-2;d<=20;d+=.2){const b=berT(M,10**(d/10));if(b<1e-6)break;on++?g.lineTo(X(d),Y(b)):g.moveTo(X(d),Y(b))}g.stroke();g.lineWidth=1};
+  [4,8,16,64].forEach(M=>cv(M,'#516771',1));cv(+P.M,K2,2.5);[[4,'BPSK, QPSK'],[8,'8PSK'],[16,'16-QAM'],[64,'64-QAM']].forEach(([M,l],i)=>{const lv=[3e-6,3e-5,3e-4,2.4e-2][i];let d=-2;while(berT(M,10**(d/10))>lv)d+=.1;g.fillStyle=+P.M===M||(M===4&&P.M==='2')?'#fff':TX;g.textAlign=i?'left':'right';g.fillText(l,X(d)+(i?6:-6),Y(lv)+4)});
+  if(acc.e){const b=acc.e/acc.b;g.fillStyle=K1;g.strokeStyle='#0c1519';g.lineWidth=2;g.beginPath();g.arc(X(P.eb),Y(b),6,0,TAU);g.fill();g.stroke();g.lineWidth=1}
+  $('ro2').style.direction='rtl';$('ro2').style.textAlign='right';$('ro2').textContent=acc.e?'النقطة الصفراء هي BER المقاس عند إعدادك الحالي':'لم يُسجَّل خطأ بعد. شغّل العدّ لجمع بتات أكثر';$('cv2').setAttribute('aria-label','منحنى BER مقابل Eb/N0')}}
+function draw(){if(!r)return;if(E.main==='con')return con();E.main==='eye'?eye():scope();spec()}
+/* ===== الصوت ===== */
+function stopAudio(){if(audio){try{audio.s.stop()}catch{}audio.s.disconnect();audio=null}}
+let AC;function play(){stopAudio();try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume().catch(()=>{});const[re,im]=F(r.sig[V.ch1]),M=960,b=AC.createBuffer(1,M,48e3),o=b.getChannelData(0);let pk=1e-9;for(let i=0;i<M;i++){let s=0;for(let k=1;k<400;k++)s+=re[k]*Math.cos(TAU*k*i/M)-im[k]*Math.sin(TAU*k*i/M);o[i]=s*2/N;pk=Math.max(pk,Math.abs(o[i]))}if(pk>.02)for(let i=0;i<M;i++)o[i]/=pk;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.15;s.buffer=b;s.loop=true;s.connect(g).connect(AC.destination);s.start();audio={s}}catch{$('recn').textContent='الصوت غير متاح في هذا المتصفح.'}}
+/* ===== السجل ===== */
+const rows=()=>S.log.filter(l=>l.x===E.id);
+const cols=()=>{const L=rows(),h=[];L.forEach(l=>[...Object.keys(l.p),...Object.keys(l.m)].forEach(k=>h.includes(k)||h.push(k)));return h};
+function table(){const L=rows(),h=cols();$('cpy').disabled=$('clr').disabled=!L.length;$('tbl').innerHTML=L.length?`<thead><tr><th>القراءة</th>${h.map(c=>`<th>${esc(ltr(c))}</th>`).join('')}<th></th></tr></thead><tbody>`+L.map((l,i)=>`<tr><td>${i+1}</td>${h.map(c=>`<td>${(v=>`<bdi dir="${/[ء-ي]/.test(v)?'rtl':'ltr'}">${esc(ltr(v))}</bdi>`)(l.p[c]??l.m[c]??'—')}</td>`).join('')}<td><button class="b" data-d="${l.id}" aria-label="احذف القراءة ${i+1}">حذف</button></td></tr>`).join('')+'</tbody>':'<tbody><tr><td style="white-space:normal">لا توجد قراءات لهذه التجربة بعد. اضبط الأجهزة ثم اضغط «سجّل القراءة».</td></tr></tbody>'}
+/* ===== الأحداث ===== */
+let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{calc();save()})};
+$('nav').onclick=e=>{const b=e.target.closest('[data-x]');if(b){open(b.dataset.x);history.replaceState(null,'','#'+E.id);save();$('nav').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==E.id&&X.some(x=>x.id===h)){open(h);save()}});
+$('ctl').addEventListener('input',e=>{const k=e.target.dataset.k,c=E.c.find(c=>c.k===k);if(!c)return;let v=e.target.value;if(c.txt){v=v.replace(/[٠١]/g,d=>d==='١'?1:0).replace(/[^01]/g,'');e.target.value=v;if(!v)return}else if(!c.o){if(v==='')return;v=+v;if(!(v>=c.min&&v<=c.max))return;v=+(c.min+Math.round((v-c.min)/c.step)*c.step).toFixed(4)}P[k]=v;cur={};syncC();later()});
+$('ctl').addEventListener('change',e=>{const c=E.c.find(c=>c.k===e.target.dataset.k);if(c&&e.target.type==='number'&&e.target.value!==''){P[c.k]=+(c.min+Math.round((Math.max(c.min,Math.min(c.max,+e.target.value))-c.min)/c.step)*c.step).toFixed(4);later()}if(c)e.target.value=P[c.k]});
+$('flow').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;if(probe===1)V.ch1=n;else V.ch2=V.ch2===n?'':n;calc();save();$('flow').querySelector(`[data-n="${n}"]`).focus()};
+$('p1').onclick=()=>{probe=1;calc(0)};$('p2').onclick=()=>{probe=2;calc(0)};
+for(const[i,k]of[['tdiv','td'],['v1','v1'],['v2','v2']])$(i).onchange=e=>{V[k]=+e.target.value;cur={};calc();save()};
+$('pos').oninput=e=>{V.pos=+e.target.value;cur={};draw();save()};
+$('split').onclick=()=>{V.split=+!V.split;calc();save()};$('sch').onclick=()=>{V.sch=V.sch===2?1:2;calc();save()};$('sdb').onclick=()=>{V.db=+!V.db;calc();save()};$('swd').onclick=()=>{V.wide=+!V.wide;calc();save()};
+let tick=0;$('run').onclick=()=>{if(E.main==='con'){running=!running;clearInterval(tick);if(running)tick=setInterval(()=>{if(running&&!document.hidden)calc();else if(!running)clearInterval(tick)},150);calc(0)}else{seed=Math.random()*1e9|0;calc()}};
+$('snd').onclick=()=>{if(audio)stopAudio();else play();$('snd').textContent=audio?'أوقف الصوت':'اسمع CH1'};
+$('rst').onclick=()=>{Object.assign(P,defP(E));Object.assign(V,defV(E));cur={};syncC();calc();save()};
+$('steps').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const[,p,v]=E.s[b.dataset.s];Object.assign(P,p);if(v){Object.assign(V,{v1:0,v2:0,pos:0},v);if(!v.td)V.td=E.td||0}cur={};syncC();calc();save();$('ttl').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('qs').addEventListener('input',e=>{S.ans[E.id+e.target.id.slice(1)]=e.target.value;$('f'+e.target.id.slice(1)).textContent='';save()});
+const chk=i=>{const q=E.q[i],raw=$('q'+i).value.trim().replace(/[٠-٩]/g,d=>d.charCodeAt()-1632).replace(/[٫,]/g,'.'),f=$('f'+i),v=raw===''?NaN:+raw;if(isNaN(v)){f.className='fb n';f.textContent='اكتب رقماً أولاً.';return}const ok=Math.abs(v-q[1])<=q[2]+1e-9;f.className='fb '+(ok?'y':'n');f.innerHTML=ok?`صحيح: <bdi dir="auto">${esc(ltr(q[4]))}</bdi>`:'غير صحيح. راجع القانون أعلاه أو جرّب القيم على الأجهزة.'};
+$('qs').onclick=e=>{const b=e.target.closest('[data-q]');if(b)chk(b.dataset.q)};$('qs').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input'))chk(e.target.id.slice(1))};
+$('rec').onclick=()=>{const p={};for(const c of E.c)if(!c.if||c.if(P))p[c.l]=c.o?c.o[P[c.k]]:c.txt?P[c.k]:P[c.k]+(c.u?' '+c.u:'');S.log.push({id:Date.now()+'-'+S.log.length,x:E.id,p,m:Object.fromEntries(r.M)});save();table();$('recn').textContent=`سُجلت القراءة رقم ${rows().length} في الجدول أسفل الصفحة.`};
+$('tbl').onclick=e=>{const b=e.target.closest('[data-d]');if(b){S.log=S.log.filter(l=>l.id!==b.dataset.d);save();table()}};
+let arm=0;$('clr').onclick=e=>{if(!arm){arm=1;e.target.textContent='اضغط مرة أخرى للتأكيد';setTimeout(()=>{arm=0;$('clr').textContent='امسح قراءات هذه التجربة'},3000);return}S.log=S.log.filter(l=>l.x!==E.id);save();table()};
+$('cpy').onclick=async()=>{const h=cols(),t=[['القراءة',...h],...rows().map((l,i)=>[i+1,...h.map(c=>l.p[c]??l.m[c]??'')])].map(a=>a.join('\t')).join('\n');let ok=1;try{await navigator.clipboard.writeText(t)}catch{ok=0}$('lnote').textContent=ok?'نُسخ الجدول. الصقه في Excel أو Word.':'تعذّر النسخ. حدّد الجدول وانسخه يدوياً.'};
+for(const c of[1,2]){const e=$('cv'+c),fx_=ev=>{const b=e.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-b.left)/b.width))};let dn=null;
+ e.onpointerdown=ev=>{dn=fx_(ev);if(c===1&&!E.main){cur={};e.setPointerCapture(ev.pointerId)}hover={c,x:dn};draw()};
+ e.onpointermove=ev=>{const x=fx_(ev);if(dn!=null&&c===1&&!E.main&&Math.abs(x-dn)>.01)cur={a:dn,b:x};hover={c,x};if(E.main!=='con')draw()};
+ e.onpointerup=e.onpointercancel=()=>{dn=null};e.onpointerleave=()=>{hover=null;if(E.main!=='con')draw()}}
+const h=window.claude?.hot;h?.snapshot?.(()=>S);if(h?.ready)h.ready(boot);else boot(h?.data??{});
+const ro=new ResizeObserver(()=>draw());ro.observe($('cv1'));ro.observe($('cv2'));document.fonts?.ready.then(()=>draw());
+window.LAB={seed:v=>{seed=v},X,defP,lineCode,rng,run:(id,p={})=>{acc={};const x=X.find(x=>x.id===id);return x.run({...defP(x),...p})}};
+}
+</script></body></html>
